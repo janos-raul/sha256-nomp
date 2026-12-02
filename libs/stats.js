@@ -94,6 +94,45 @@ module.exports = function (logger, portalConfig, poolConfigs) {
     return info;
   })();
 
+  /*
+  Stratum ports as the API shows them (only safe fields, same as the Getting
+  Started page): port, start difficulty, vardiff range, TLS, solo and the aux
+  coins merge-mined on that port.
+  */
+  function portsStats(coinName) {
+    var pc = poolConfigs[coinName] || {};
+    var mm = pc.mergedMining && pc.mergedMining.enabled === true ? pc.mergedMining : null;
+    var ports = Object.keys(pc.ports || {})
+      .map(Number)
+      .sort(function (a, b) { return a - b; })
+      .map(function (port) {
+        var po = pc.ports[port] || {};
+        var vd = po.varDiff || null;
+        var aux = [];
+        if (mm && po.auxGroup && mm.groups && mm.groups[po.auxGroup]) {
+          mm.groups[po.auxGroup].forEach(function (name) {
+            var cfg = (mm.auxCoins || {})[name] || {};
+            var auxPool = poolConfigs[name.toLowerCase()];
+            aux.push(
+              String(cfg.symbol || (auxPool && auxPool.coin && auxPool.coin.symbol) || name).toUpperCase()
+            );
+          });
+        }
+        return {
+          port: port,
+          difficulty: po.diff,
+          varDiff: vd ? { minDiff: vd.minDiff, maxDiff: vd.maxDiff } : null,
+          tls: po.tls === true,
+          soloMining: po.soloMining === true,
+          mergedWith: aux,
+        };
+      });
+    return {
+      host: (portalConfig.website && portalConfig.website.stratumHost) || "",
+      ports: ports,
+    };
+  }
+
   function mergedMiningStats(coinName) {
     var mi = mergedMiningInfo[coinName] || { auxCoins: [], parents: [] };
     var symbols = mi.auxCoins.map(function (c) {
@@ -1128,6 +1167,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
                 poolFee: poolConfigs[coinName]?.paymentProcessing?.poolFee || 0,
                 soloFee: poolConfigs[coinName]?.paymentProcessing?.soloFee || 0,
                 ...mergedMiningStats(coinName),
+                stratum: portsStats(coinName),
                 hashrates: replies[i + 1],
                 poolStats: {
                   blockheight: replies[i + 2]
@@ -2278,6 +2318,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
             merged: coinStats.merged,
             merged_with: coinStats.merged_with,
             merge_mined_by: coinStats.merge_mined_by,
+
+            // Stratum host and ports (what miners connect to)
+            stratum: coinStats.stratum,
             mergedMining: coinStats.mergedMining,
 
             // Hashrates grouped together

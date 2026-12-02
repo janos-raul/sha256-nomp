@@ -50,3 +50,4 @@ If you leave out an aux coin's address, its blocks are still found and submitted
 - With merged mining on, `blockIdentifier` is capped at 30 bytes to keep the coinbase scriptSig within 100 bytes.
 - Every aux block is logged (`[AUX BLOCK FOUND!]`) and listed in Redis under `<coin>:auxBlocks:<auxcoin>`.
 - `/api/stats` shows merged mining per coin: `merged_with` in the YIIMP-style shape pool listing sites read (`{"merged_with": "S256,ESF"}`, or `"0"`), `merge_mined_by` on aux coins (e.g. `["BTCS"]`), and `mergedMining` with each aux coin's symbol, chain ID, ports and password example.
+- Every pool in `/api/stats` also has `stratum.host` and `stratum.ports[]` (port, start `difficulty`, `varDiff` range, `tls`, `soloMining`, and `mergedWith`, the aux coins merge-mined on that port), so you can read the ports from the API.

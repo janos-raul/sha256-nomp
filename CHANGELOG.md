@@ -2,7 +2,13 @@
 
 All notable changes to SHA256-NOMP, newest first. Each release names the [stratum-pool](https://github.com/janos-raul/node-stratum-pool) version it needs (`package.json` pins it by tag).
 
-## [Unreleased]
+## v1.6.4
+
+Requires stratum-pool v1.5.7.
+
+### Added
+
+- `/api/stats` lists the stratum ports per pool: `stratum.host` (the configured `stratumHost`) and `stratum.ports[]` with `port`, `difficulty` (start difficulty), `varDiff` (`minDiff`/`maxDiff`, or `null` for a fixed port), `tls`, `soloMining` and `mergedWith` (aux coin symbols merge-mined on that port). Only fields the Getting Started page already shows; no daemon, address or credential data
 
 ### Changed
 
