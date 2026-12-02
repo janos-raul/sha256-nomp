@@ -105,7 +105,7 @@ a good pool operator. For starters be sure to read:
 
 #### 1) Downloading & Installing
 
-Clone the repository and run `npm install` for all the dependencies to be installed:
+Clone the repository and run `npm ci` to install the exact dependency versions from `package-lock.json` (including stratum-pool, fetched from GitHub; the project `.npmrc` allows that on npm 12):
 
 ```bash
 sudo apt-get install build-essential libsodium-dev libboost-all-dev libgmp3-dev node-gyp libssl-dev -y
@@ -115,8 +115,10 @@ sudo n stable
 sudo apt purge nodejs npm -y
 git clone https://github.com/janos-raul/sha256-nomp
 cd sha256-nomp
-npm install
+npm ci
 ```
+
+`npm install` also works, but it may pick newer versions than the ones tested.
 
 #### 2) Configuration
 

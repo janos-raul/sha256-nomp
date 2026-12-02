@@ -2,6 +2,12 @@
 
 All notable changes to SHA256-NOMP, newest first. Each release names the [stratum-pool](https://github.com/janos-raul/node-stratum-pool) version it needs (`package.json` pins it by tag).
 
+## [Unreleased]
+
+### Changed
+
+- `package-lock.json` is tracked again, so installs are reproducible: use `npm ci` (README updated)
+
 ## v1.6.3
 
 Requires stratum-pool v1.5.7.
