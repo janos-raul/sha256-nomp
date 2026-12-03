@@ -2,6 +2,12 @@
 
 All notable changes to SHA256-NOMP, newest first. Each release names the [stratum-pool](https://github.com/janos-raul/node-stratum-pool) version it needs (`package.json` pins it by tag).
 
+## [Unreleased]
+
+### Fixed
+
+- A Redis restart (e.g. an apt upgrade of redis-server) froze payments, block confirmations and the network height/stats for every coin until the pool was restarted. The payment processor's Redis client had no `error` listener, so node-redis threw "Socket closed unexpectedly" from its socket handler and never reconnected; later commands hung silently. `redisCompat` now always attaches a baseline error listener, so every client reconnects on its own
+
 ## v1.6.4
 
 Requires stratum-pool v1.5.7.

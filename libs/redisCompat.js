@@ -71,8 +71,12 @@ exports.createClient = function (options) {
     RESP: 2,
   });
 
-  // Errors are reported through the 'error' event (callers listen to it);
-  // without a listener node-redis would throw, as v3 did.
+  // Errors are reported through the 'error' event. A client with no listener
+  // makes node-redis throw from inside its socket handler when Redis restarts
+  // ("Socket closed unexpectedly"): the reconnect never gets scheduled and
+  // every later command hangs forever. A baseline no-op listener makes that
+  // impossible; callers still add their own listeners to log the error.
+  client.on("error", function () {});
   client.connect().catch(function () {});
 
   function send(command, args, cb) {
