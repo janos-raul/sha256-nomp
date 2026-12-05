@@ -4,6 +4,19 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+## v1.6.5
+
+Requires stratum-pool v1.5.7.
+
+### Added
+
+- Pool trackers: a "Listed on" row in the footer with the MiningPoolStats and MiningChamp logos (`website/static/trackers/`), and a "Tracked on" line with text links on the home welcome card
+- Home welcome card: "Pool stats" and "Payments" buttons next to "Miner stats"
+
+### Changed
+
+- Footer: "Powered by" now sits under "Hosted in"
+
 ### Fixed
 
 - A Redis restart (e.g. an apt upgrade of redis-server) froze payments, block confirmations and the network height/stats for every coin until the pool was restarted. The payment processor's Redis client had no `error` listener, so node-redis threw "Socket closed unexpectedly" from its socket handler and never reconnected; later commands hung silently. `redisCompat` now always attaches a baseline error listener, so every client reconnects on its own
