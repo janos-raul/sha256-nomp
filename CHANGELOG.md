@@ -4,8 +4,17 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+## v1.6.6
+
+Requires stratum-pool v1.5.7.
+
+### Added
+
+- Pool trackers: KissMyHash joins the footer "Listed on" row (badge in `website/static/trackers/`) and the "Tracked on" links on the home welcome card
+
 ### Changed
 
+- Footer: the tracker badges have their own row, above "Powered by", "Hosted in" and the links
 - Dependencies: express-rate-limit 8.7.5, helmet 8.3.1, redis 6.4.0
 - Rate limiters use `limit` instead of the deprecated `max` (same values: 1000 per 15 min, API 30 per minute, admin 50 per 5 min)
 
