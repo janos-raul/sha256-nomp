@@ -684,7 +684,7 @@ module.exports = function (logger) {
   // Rate limiting configuration
   const generalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 1000, // Limit each IP to 600 requests per windowMs
+    limit: 1000, // Limit each IP to 1000 requests per windowMs
     message: "Too many requests from this IP, please try again later.",
     standardHeaders: true,
     legacyHeaders: false,
@@ -703,7 +703,7 @@ module.exports = function (logger) {
 
   const apiLimiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
-    max: 30, // Limit each IP to 30 API requests per minute
+    limit: 30, // Limit each IP to 30 API requests per minute
     message: "Too many API requests, please slow down.",
     standardHeaders: true,
     legacyHeaders: false,
@@ -722,7 +722,7 @@ module.exports = function (logger) {
 
   const adminLimiter = rateLimit({
     windowMs: 5 * 60 * 1000, // 5 minutes
-    max: 50, // Limit admin requests to 50 per 5 minutes (more reasonable for authenticated sessions)
+    limit: 50, // Limit admin requests to 50 per 5 minutes (more reasonable for authenticated sessions)
     message: "Too many admin requests, please try again later.",
     standardHeaders: true,
     legacyHeaders: false,

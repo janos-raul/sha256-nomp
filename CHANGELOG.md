@@ -4,6 +4,15 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies: express-rate-limit 8.7.5, helmet 8.3.1, redis 6.4.0
+- Rate limiters use `limit` instead of the deprecated `max` (same values: 1000 per 15 min, API 30 per minute, admin 50 per 5 min)
+
+### Security
+
+- `npm audit` is clean again: an `overrides` entry moves archiver's readdir-glob to 4.0.0, which depends on a fixed minimatch (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4). readdir-glob 4.0.0 only raises minimatch and the minimum Node version; the pool uses `archive.file()`, not glob
+
 ## v1.6.5
 
 Requires stratum-pool v1.5.7.
