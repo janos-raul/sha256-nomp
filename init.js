@@ -101,6 +101,31 @@ try {
     );
 }
 
+// Periodic memory reclaim in the forks. Their JS heap stays small (~35 MB),
+// so V8 rarely runs a memory-reducing GC, and freed heap pages pile up
+// outside the heap: a stratum fork reached ~1.1 GB RSS in 11 h and the box
+// went into swap. A "last-resort" GC (V8's collect-all-available-garbage)
+// releases those pages; a plain gc() does not. Needs --expose-gc, which the
+// master passes to every fork (cluster.setupPrimary below).
+var MEMORY_RECLAIM_INTERVAL = 10 * 60 * 1000;
+
+var reclaimMemory = function (workerType) {
+  var before = process.memoryUsage().rss;
+  try {
+    global.gc({ type: "major", execution: "sync", flavor: "last-resort" });
+  } catch (e) {
+    global.gc();
+  }
+  var freed = before - process.memoryUsage().rss;
+  if (freed >= 64 * 1024 * 1024) {
+    logger.info(
+      "Worker",
+      workerType,
+      "Memory reclaim freed " + Math.round(freed / 1048576) + " MB",
+    );
+  }
+};
+
 if (cluster.isWorker) {
   var workerType = process.env.workerType;
   logger.info(
@@ -108,6 +133,16 @@ if (cluster.isWorker) {
     workerType,
     "Worker process started with PID: " + process.pid,
   );
+
+  if (typeof global.gc === "function") {
+    setInterval(reclaimMemory, MEMORY_RECLAIM_INTERVAL, workerType).unref();
+  } else {
+    logger.warning(
+      "Worker",
+      workerType,
+      "global.gc is not exposed, periodic memory reclaim is off",
+    );
+  }
 
   switch (workerType) {
     case "pool":
@@ -121,6 +156,11 @@ if (cluster.isWorker) {
       break;
   }
   return;
+}
+
+// Every fork gets --expose-gc for the periodic memory reclaim above
+if (process.execArgv.indexOf("--expose-gc") === -1) {
+  cluster.setupPrimary({ execArgv: process.execArgv.concat(["--expose-gc"]) });
 }
 
 // Guards the three worker exit handlers below against respawning during

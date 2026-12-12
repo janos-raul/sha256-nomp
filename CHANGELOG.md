@@ -4,6 +4,14 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+## v1.6.7
+
+Requires stratum-pool v1.5.8.
+
+### Fixed
+
+- **Pool forks grew to over 1 GB each and pushed the server into swap.** The JS heap of a stratum fork stays small (~35 MB), so V8 rarely runs a memory-reducing GC, and freed heap pages pile up outside the heap: on the live pool one fork reached ~1.1 GB RSS in 11 h with no miners connected. The master now starts every fork with `--expose-gc` (`cluster.setupPrimary`), and each fork runs a "last-resort" GC every 10 minutes (V8's collect-all-available-garbage; a plain `gc()` does not release those pages). It takes a few ms on a small heap, and a run that frees 64 MB or more is logged. stratum-pool v1.5.8 removes most of the churn behind it by reusing daemon RPC connections
+
 ## v1.6.6
 
 Requires stratum-pool v1.5.7.
