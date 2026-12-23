@@ -48,7 +48,7 @@ All coins support:
 - ✅ Solo and pool mining modes
 - ✅ Variable difficulty per port
 - ✅ Multiple mining ports for different hashrates
-- ✅ Merged mining for solo miners: S256 on every coin except S256 itself (since S256's AuxPoW fork at block 17,500); Bitcoin Silver ports 50222–50227 also merge-mine VMESH (see [Merged Mining](guides/merged-mining.md))
+- ✅ Merged mining for solo miners: S256 on every coin except S256 itself (since S256's AuxPoW fork at block 17,500); Bitcoin (50212–50217) and Bitcoin Silver (50222–50227) ports also merge-mine VMESH (see [Merged Mining](guides/merged-mining.md))
 
 ### Community
 

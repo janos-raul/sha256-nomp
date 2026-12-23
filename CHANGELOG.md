@@ -4,6 +4,14 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+### Changed
+
+- **Bitcoin merge-mines VMESH too.** The example `pool_configs/bitcoin.json` adds `auxCoins.vargamesh` to its `standard` group, so solo miners on ports 50212–50217 mine BTC + S256 + VMESH, like Bitcoin Silver. Its merged-mining comment no longer says "BTCS jobs".
+
+### Fixed
+
+- **Bitcoin taproot addresses are accepted.** `coins/bitcoin.json` had `addressValidation.maxLength` 46, which refused 62-character `bc1p…` (taproot) and P2WSH `bc1q…` usernames at login. It is now 62. **Operators:** set it in your own `coins/bitcoin.json` (deploys never touch `coins/`).
+
 ## v1.6.8
 
 Requires stratum-pool v1.5.8 (unchanged).
