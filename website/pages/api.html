@@ -118,7 +118,8 @@
       "hashrate": 1234567890,
       "miners": 42,
       "workers": 156,
-      "merged_with": { "merged_with": "S256,ESF" },
+      "merged": "[{algorithm:sha256,symbol:s256,name:sha256coin},{algorithm:sha256,symbol:vmesh,name:vargamesh}]",
+      "merged_with": { "merged_with": "S256,VMESH" },
       "merge_mined_by": [],
       "mergedMining": {
         "enabled": true,
@@ -132,12 +133,22 @@
       },
       ...
     },
-    "sha256coin": {
+    "sha256coin": {                  // own ports, also merge-mined
+      "merged": "[]",                // coins it merge-mines itself
+      "merged_into": "[{algorithm:sha256,symbol:btcs,name:bitcoinsilver}]",
       "merged_with": { "merged_with": "0" },
       "merge_mined_by": ["BTCS"],
       "hashrate": 1234567890,        // direct + merged
       "directHashrate": 0,           // miners on its own ports
       "mergedHashrate": 1234567890,  // merge-mining it via a parent
+      ...
+    },
+    "vargamesh": {                   // merge-mined only, no ports
+      "status": "merged",
+      "merged": "[{algorithm:sha256,symbol:btcs,name:bitcoinsilver}]",  // its parents
+      "merged_into": "[{algorithm:sha256,symbol:btcs,name:bitcoinsilver}]",
+      "merge_mined_by": ["BTCS"],
+      "hashrate": 1234567890,        // all merged
       ...
     }
   }

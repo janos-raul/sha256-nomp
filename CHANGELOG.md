@@ -7,6 +7,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 ### Changed
 
 - **`/api/stats` counts merge-mining in an aux coin's `hashrate`.** Trackers such as miningpoolstats read only `hashrate`, `workerCount` and `minerCount`, so a coin that is only merge-mined (S256, VMESH) showed 0 there while miners were working on it. An aux coin's `hashrate`, `workerCount` and `minerCount` now include its merged hashrate, workers and miners, the way large multi-coin pools report merged coins. The direct part stays in the new `directHashrate`, `directHashrateString`, `directWorkerCount` and `directMinerCount` fields, and `mergedHashrate` is unchanged. Only this API response changes: the `global` and `algos` totals, the website, `/api/live_stats` and `/api/pool_stats` still count each hash once.
+- **Merged-mining fields in `/api/stats` follow the large multi-coin pools.** A coin that is only merge-mined (VMESH, no ports of its own) now has `"status": "merged"`, and its `merged` lists the parent coins mining it (it was `null`). A coin with its own ports that is also merge-mined (S256) keeps the coins it merge-mines itself in `merged` and lists its parents in the new `merged_into` field. A coin with no merged mining at all sends `"merged": "[]"` (was missing). All in the same `[{algorithm:sha256,symbol:btcs,name:bitcoinsilver}]` string shape.
 
 ## v1.6.7
 

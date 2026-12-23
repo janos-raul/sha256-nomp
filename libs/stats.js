@@ -66,7 +66,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
       return ((auxCfg && auxCfg.symbol) || (c && c.symbol) || name).toUpperCase();
     };
     Object.keys(poolConfigs).forEach(function (name) {
-      info[name] = { auxCoins: [], parents: [] };
+      info[name] = { auxCoins: [], parents: [], parentNames: [] };
     });
     Object.keys(poolConfigs).forEach(function (parent) {
       var mm = poolConfigs[parent].mergedMining;
@@ -88,7 +88,10 @@ module.exports = function (logger, portalConfig, poolConfigs) {
           ports: portsByCoin[aux],
         });
         var key = aux.toLowerCase();
-        if (info[key]) info[key].parents.push(symbolOf(parent));
+        if (info[key]) {
+          info[key].parents.push(symbolOf(parent));
+          info[key].parentNames.push(parent);
+        }
       });
     });
     return info;
@@ -134,23 +137,42 @@ module.exports = function (logger, portalConfig, poolConfigs) {
   }
 
   function mergedMiningStats(coinName) {
-    var mi = mergedMiningInfo[coinName] || { auxCoins: [], parents: [] };
+    var mi = mergedMiningInfo[coinName] || { auxCoins: [], parents: [], parentNames: [] };
     var symbols = mi.auxCoins.map(function (c) {
       return c.symbol;
     });
     // "merged" in the shape other pools publish for listing sites, e.g.
     // "[{algorithm:scrypt,symbol:doge,name:dogecoin}]" - a string, not JSON.
-    // Only on coins that merge-mine something.
-    var merged = mi.auxCoins.map(function (c) {
-      var auxCoin = (poolConfigs[c.name] && poolConfigs[c.name].coin) || {};
+    var coinTag = function (name, symbol) {
+      var coin = (poolConfigs[name] && poolConfigs[name].coin) || {};
       return (
-        "{algorithm:" + String(auxCoin.algorithm || "sha256").toLowerCase() +
-        ",symbol:" + c.symbol.toLowerCase() +
-        ",name:" + String(auxCoin.name || c.name).toLowerCase() + "}"
+        "{algorithm:" + String(coin.algorithm || "sha256").toLowerCase() +
+        ",symbol:" + String(symbol || coin.symbol || name).toLowerCase() +
+        ",name:" + String(coin.name || name).toLowerCase() + "}"
       );
+    };
+    var list = function (tags) {
+      return "[" + tags.join(",") + "]";
+    };
+    var children = mi.auxCoins.map(function (c) {
+      return coinTag(c.name, c.symbol);
     });
+    var parents = mi.parentNames.map(function (name, i) {
+      return coinTag(name, mi.parents[i]);
+    });
+    // Large multi-coin pools mark a coin they only merge-mine with
+    // status "merged" and list its parent coins in "merged"; a parent
+    // lists its aux coins there, a coin with neither "[]". A coin with
+    // its own ports that is also merge-mined (S256) keeps its aux coins
+    // in "merged" and lists its parents in merged_into.
+    var auxOnly =
+      parents.length > 0 &&
+      children.length === 0 &&
+      Object.keys((poolConfigs[coinName] && poolConfigs[coinName].ports) || {}).length === 0;
     return {
-      merged: merged.length ? "[" + merged.join(",") + "]" : undefined,
+      merged: list(children.length ? children : auxOnly ? parents : []),
+      merged_into: parents.length ? list(parents) : undefined,
+      status: auxOnly ? "merged" : undefined,
       merged_with: { merged_with: symbols.length ? symbols.join(",") : "0" },
       merge_mined_by: mi.parents,
       mergedMining: {
@@ -2316,6 +2338,8 @@ module.exports = function (logger, portalConfig, poolConfigs) {
 
             // Merged mining (solo miners only)
             merged: coinStats.merged,
+            merged_into: coinStats.merged_into,
+            status: coinStats.status,
             merged_with: coinStats.merged_with,
             merge_mined_by: coinStats.merge_mined_by,
 
