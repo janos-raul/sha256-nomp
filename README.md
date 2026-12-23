@@ -21,7 +21,7 @@ Usage of this software requires abilities with sysadmin, database admin, coin da
 - ✅ **Multiple Payment Modes** - PROP and PPLNT payment systems ([Configuration](guides/configuration.md#pool-config))
 - ✅ **Dual Mining** - Support pool and solo mining simultaneously
 - ✅ **Admin Center** - Web-based administration panel with secure bcrypt authentication ([Admin Center](guides/admin-center.md))
-- ✅ **Merged Mining for Solo Miners** - Solo miners merge-mine aux coins (e.g. S256, ESF, VMESH) on the same work, each paid to their own address (v1.5.0, [Merged Mining](guides/merged-mining.md))
+- ✅ **Merged Mining for Solo Miners** - Solo miners merge-mine aux coins (e.g. S256, VMESH) on the same work, each paid to their own address (v1.5.0, [Merged Mining](guides/merged-mining.md))
 
 ### What's New
 
@@ -39,7 +39,6 @@ SHA256-NOMP comes pre-configured with the following coins:
 | Mytherra       | MYT    | SHA256    | 50232-50236 | 101               | 5 min      |
 | Bitcoin II     | BC2    | SHA256    | 50242-50246 | 101               | 10 min     |
 | SHA256COIN     | S256   | SHA256    | 50272-50276 | 201               | 20 min     |
-| ElevenSeventyFive | ESF | SHA256    | 50282-50286 | 101               | 10 min     |
 | VargaMesh      | VMESH  | SHA256    | merged only | 101               | 2 min      |
 
 All coins support:
@@ -49,7 +48,7 @@ All coins support:
 - ✅ Solo and pool mining modes
 - ✅ Variable difficulty per port
 - ✅ Multiple mining ports for different hashrates
-- ✅ Merged mining for solo miners: S256 on every coin except S256 itself (since S256's AuxPoW fork at block 17,500); Bitcoin Silver ports 50222–50226 also merge-mine VMESH, and port 50227 merge-mines ESF (see [Merged Mining](guides/merged-mining.md))
+- ✅ Merged mining for solo miners: S256 on every coin except S256 itself (since S256's AuxPoW fork at block 17,500); Bitcoin Silver ports 50222–50227 also merge-mine VMESH (see [Merged Mining](guides/merged-mining.md))
 
 ### Community
 
@@ -154,7 +153,7 @@ npm start
 
 - [Configuration](guides/configuration.md) - portal, coin and pool configs, fees, payment modes, blocknotify, block confirmations
 - [Miner Options](guides/miner-options.md) - solo mining, password parameters (`m=solo`, `d=`, `md=`, `tt=`/`rt=`/`vp=`), `mining.multi_version`
-- [Merged Mining](guides/merged-mining.md) - aux coins for solo miners (S256, ESF, VMESH): miner and operator setup
+- [Merged Mining](guides/merged-mining.md) - aux coins for solo miners (S256, VMESH): miner and operator setup
 - [Admin Center](guides/admin-center.md) - web administration panel and password hash setup
 - [Upgrading](guides/upgrading.md) - updating a running pool, version-specific steps
 - [Changelog](CHANGELOG.md) - release notes

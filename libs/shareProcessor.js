@@ -27,7 +27,7 @@ module.exports = function (logger, poolConfig) {
     return sign + n.toFixed(2) + units[unitIndex];
   }
 
-  // Merged mining: aux coin symbols per port ("S256+ESF"), for ports with an
+  // Merged mining: aux coin symbols per port ("S256+VMESH"), for ports with an
   // auxGroup. A solo share on such a port means the miner merge-mines those
   // coins; the tag is appended to the solo hashrate entry for the website.
   var auxSymbolsByPort = (function () {

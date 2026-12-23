@@ -155,7 +155,7 @@
     "groups": {
       "standard": ["sha256coin"]
     },
-    "_comment_groups": "Namecoin-standard coins can share a group. A coin with byteOrder reversed or slotRule modulo (e.g. ESF) must be alone in its own group, on its own port."
+    "_comment_groups": "Namecoin-standard coins can share a group. A coin with byteOrder reversed or slotRule modulo must be alone in its own group, on its own port."
   },
 
   "poolId": "main",

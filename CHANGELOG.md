@@ -6,8 +6,13 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ### Changed
 
+- **Bitcoin Silver port 50227 is now a high-difficulty port** (start diff 10M, vardiff 1M to 9G, target 50 s, retarget 320 s, variance 7%) in the `standard` group (BTCS + S256 + VMESH). It was the ESF merged-mining port.
 - **`/api/stats` counts merge-mining in an aux coin's `hashrate`.** Trackers such as miningpoolstats read only `hashrate`, `workerCount` and `minerCount`, so a coin that is only merge-mined (S256, VMESH) showed 0 there while miners were working on it. An aux coin's `hashrate`, `workerCount` and `minerCount` now include its merged hashrate, workers and miners, the way large multi-coin pools report merged coins. The direct part stays in the new `directHashrate`, `directHashrateString`, `directWorkerCount` and `directMinerCount` fields, and `mergedHashrate` is unchanged. Only this API response changes: the `global` and `algos` totals, the website, `/api/live_stats` and `/api/pool_stats` still count each hash once.
 - **Merged-mining fields in `/api/stats` follow the large multi-coin pools.** A coin that is only merge-mined (VMESH, no ports of its own) now has `"status": "merged"`, and its `merged` lists the parent coins mining it (it was `null`). A coin with its own ports that is also merge-mined (S256) keeps the coins it merge-mines itself in `merged` and lists its parents in the new `merged_into` field. A coin with no merged mining at all sends `"merged": "[]"` (was missing). All in the same `[{algorithm:sha256,symbol:btcs,name:bitcoinsilver}]` string shape.
+
+### Removed
+
+- **ElevenSeventyFive (ESF).** ESF is moving its proof of work from SHA-256 to BLAKE2b, and this pool is for SHA-256 coins only. Removed `coins/elevenseventyfive.json`, `pool_configs/elevenseventyfive.json`, the ESF aux coin and its `esf` group from the example Bitcoin Silver config, and the ESF parts of the README and guides. Merged mining of coins with `byteOrder: "reversed"` / `slotRule: "modulo"` (what ESF used) is still supported. **Operators:** remove `elevenseventyfive` from each parent's `mergedMining.auxCoins` and `groups`, take ESF's ports out of use, and disable its pool config before restarting; the portal refuses to start while a parent still lists an aux coin with no pool config. Its Redis data can stay.
 
 ## v1.6.7
 

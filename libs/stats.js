@@ -54,9 +54,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
     (merged mining enabled, coin in a group used by an auxGroup port);
   - an aux coin lists the parent coins merge-mining it.
   merged_with mirrors the YIIMP-style field merged-mining pools expose
-  ({"merged_with": "S256,ESF"}, or "0" when none), which pool listing
+  ({"merged_with": "S256,VMESH"}, or "0" when none), which pool listing
   sites read; merged is the other common shape
-  ("[{algorithm:sha256,symbol:esf,name:elevenseventyfive}]", a string);
+  ("[{algorithm:sha256,symbol:vmesh,name:vargamesh}]", a string);
   mergedMining is the structured form.
   */
   var mergedMiningInfo = (function () {
@@ -545,7 +545,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
   /*
   Merged (aux) coins: their shares are mined, and recorded, on the parent
   coin, so the aux coin's own pool shows no workers or hashrate. Solo
-  workers that merge-mine a coin carry `merged` ("VMESH+ESF", from their
+  workers that merge-mine a coin carry `merged` ("S256+VMESH", from their
   share's port). Each aux coin gets the hashrate merge-mining it:
   mergedWorkers (worker -> { hashrate, hashrateString, parent }),
   mergedHashrate(String), mergedMinerCount, mergedWorkerCount. Kept apart
@@ -1166,7 +1166,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
 
               var coinStats = {
                 name: coinName,
-                // shown name, e.g. "ElevenSeventyFive" for elevenseventyfive;
+                // shown name, e.g. "VargaMesh" for vargamesh;
                 // coin files without displayName show the capitalized pool name
                 displayName:
                   poolConfigs[coinName].coin.displayName ||
@@ -1600,9 +1600,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
                     isSolo: true,
                   };
                 }
-                // aux coins this worker merge-mines ("S256+ESF"), from the share's port
+                // aux coins this worker merge-mines ("S256+VMESH"), from the share's port
                 if (parts[3]) coinStats.soloWorkers[worker].merged = parts[3];
-                // aux coins it gave no payout address for ("VMESH=vmesh+ESF=esf": symbol=password parameter)
+                // aux coins it gave no payout address for ("S256=s256+VMESH=vmesh": symbol=password parameter)
                 if (parts[4]) coinStats.soloWorkers[worker].mergedMissing = parts[4];
 
                 // Add/update combined workers

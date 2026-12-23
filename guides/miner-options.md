@@ -30,7 +30,7 @@ Miners can pass one or more of the following via the stratum password field, com
 | `tt=<value>` | Requested varDiff target time (seconds between shares). Only takes effect on ports with `minerConfigurable.targetTime` set; clamped to that range. Ignored (falls back to the port default) otherwise. |
 | `rt=<value>` | Requested varDiff retarget time (seconds between adjustments). Only takes effect on ports with `minerConfigurable.retargetTime` set; clamped to that range. Ignored otherwise. |
 | `vp=<value>` | Requested varDiff variance percent. Only takes effect on ports with `minerConfigurable.variancePercent` set; clamped to that range. Ignored otherwise. |
-| `s256=<address>`, `esf=<address>`, … | Merged mining payout address for an aux coin; the key is that coin's `addressParam`. Only used by solo miners on ports with an `auxGroup`. Checked with the coin's daemon at login; an invalid address refuses the login. See [Merged Mining](merged-mining.md). |
+| `s256=<address>`, `vmesh=<address>`, … | Merged mining payout address for an aux coin; the key is that coin's `addressParam`. Only used by solo miners on ports with an `auxGroup`. Checked with the coin's daemon at login; an invalid address refuses the login. See [Merged Mining](merged-mining.md). |
 
 Example: `-p m=solo,d=1000000,md=500000` starts the miner at difficulty 1,000,000 and guarantees it never retargets below 500,000.
 

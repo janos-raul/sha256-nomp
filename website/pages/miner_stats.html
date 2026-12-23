@@ -206,7 +206,7 @@
             '</tr>');
     }
 
-    // "VMESH=vmesh+ESF=esf" -> ["VMESH","ESF"]
+    // "S256=s256+VMESH=vmesh" -> ["S256","VMESH"]
     function mwMissingSyms(m) {
         return String(m).split('+').map(function (x) { return x.split('=')[0]; });
     }
