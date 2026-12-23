@@ -33,12 +33,12 @@ SHA256-NOMP comes pre-configured with the following coins:
 
 | Coin           | Symbol | Algorithm | Ports       | Min Confirmations | Block Time |
 | -------------- | ------ | --------- | ----------- | ----------------- | ---------- |
-| Bitcoin        | BTC    | SHA256    | 50212-50216 | 101               | 10 min     |
+| Bitcoin        | BTC    | SHA256    | 50212-50217 | 101               | 10 min     |
 | Bitcoin Silver | BTCS   | SHA256    | 50222-50227 | 201               | 5 min      |
-| Bitcoin Gold   | BTGS   | SHA256    | 50292-50296 | 101               | 10 min     |
-| Mytherra       | MYT    | SHA256    | 50232-50236 | 101               | 5 min      |
-| Bitcoin II     | BC2    | SHA256    | 50242-50246 | 101               | 10 min     |
-| SHA256COIN     | S256   | SHA256    | 50272-50276 | 201               | 20 min     |
+| Bitcoin Gold   | BTGS   | SHA256    | 50292-50297 | 101               | 10 min     |
+| Mytherra       | MYT    | SHA256    | 50232-50237 | 101               | 5 min      |
+| Bitcoin II     | BC2    | SHA256    | 50242-50247 | 101               | 10 min     |
+| SHA256COIN     | S256   | SHA256    | 50272-50277 | 201               | 20 min     |
 | VargaMesh      | VMESH  | SHA256    | merged only | 101               | 2 min      |
 
 All coins support:

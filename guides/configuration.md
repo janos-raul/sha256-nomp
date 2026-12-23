@@ -216,12 +216,12 @@ Pool configurations define operational settings for each coin's mining pool. Eac
 
 **Available Pool Configurations:**
 
-- `pool_configs/bitcoin.json` - Bitcoin pool (ports 50212-50216)
-- `pool_configs/bitcoinsilver.json` - Bitcoin Silver pool (ports 50222-50226)
-- `pool_configs/bitcoingold.json` - Bitcoin Gold pool ports (50292-50296)
-- `pool_configs/mytherra.json` - Mytherra pool (ports 50232-50236)
-- `pool_configs/bitcoinii.json` - Bitcoin II pool (ports 50242-50246)
-- `pool_configs/sha256coin.json` - SHA256COIN pool (ports 50272-50276)
+- `pool_configs/bitcoin.json` - Bitcoin pool (ports 50212-50217)
+- `pool_configs/bitcoinsilver.json` - Bitcoin Silver pool (ports 50222-50227)
+- `pool_configs/bitcoingold.json` - Bitcoin Gold pool (ports 50292-50297)
+- `pool_configs/mytherra.json` - Mytherra pool (ports 50232-50237)
+- `pool_configs/bitcoinii.json` - Bitcoin II pool (ports 50242-50247)
+- `pool_configs/sha256coin.json` - SHA256COIN pool (ports 50272-50277)
 
 **Pool Configuration Structure:**
 
@@ -388,6 +388,7 @@ Each coin has multiple ports with different difficulty ranges:
 - Medium difficulty ports (e.g., 50213): For medium-sized miners
 - High difficulty ports (e.g., 50214): For large mining operations
 - Very high difficulty ports (e.g., 50216): For massive mining farms
+- Highest difficulty ports (e.g., 50217, start diff 10M): For the largest rigs and rented hashrate
 
 **Fee Structure - IMPORTANT:**
 
