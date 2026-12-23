@@ -4,6 +4,10 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+## v1.6.8
+
+Requires stratum-pool v1.5.8 (unchanged).
+
 ### Changed
 
 - **Every coin has a 10M start-diff port (x7)** after the 1M one: Bitcoin 50217, Bitcoin Silver 50227, Mytherra 50237, Bitcoin II 50247, SHA256COIN 50277, Bitcoin Gold 50297 (vardiff 1M to 9G, target 50 s, retarget 320 s, variance 7%), merged like the coin's other ports. Bitcoin Silver 50227 was the ESF merged-mining port; it is now in the `standard` group (BTCS + S256 + VMESH).
