@@ -37,7 +37,7 @@
     "validateWorkerUsername": true,
     "addressPrefix": "bs1",
     "minLength": 26,
-    "maxLength": 46
+    "maxLength": 62
   },
 
   "explorer": {

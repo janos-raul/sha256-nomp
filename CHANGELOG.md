@@ -10,7 +10,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ### Fixed
 
-- **Bitcoin taproot addresses are accepted.** `coins/bitcoin.json` had `addressValidation.maxLength` 46, which refused 62-character `bc1p…` (taproot) and P2WSH `bc1q…` usernames at login. It is now 62. **Operators:** set it in your own `coins/bitcoin.json` (deploys never touch `coins/`).
+- **Taproot addresses are accepted on every segwit coin.** The coin files had `addressValidation.maxLength` 46, which refused taproot (`…1p…`) and P2WSH usernames at login: they are 62 characters with a 2-letter prefix and 63 with a 3-letter one. Taproot is active on all of these coins. `maxLength` is now 62 for Bitcoin, Bitcoin Silver, SHA256COIN and Bitcoin II, and 63 for Mytherra and Bitcoin Gold. **Operators:** set it in your own `coins/*.json` (deploys never touch `coins/`).
 
 ## v1.6.8
 

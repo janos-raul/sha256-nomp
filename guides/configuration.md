@@ -184,7 +184,7 @@ Inside the `coins` directory, ensure a json file exists for your coin. The coin 
         "validateWorkerUsername": true,   // Validate miner addresses
         "addressPrefix": "bc1",           // Expected address prefix (bc for BTC, bs for BTCS, myt for MYT)
         "minLength": 26,                  // Minimum address length
-        "maxLength": 46                   // Maximum address length
+        "maxLength": 62                   // Maximum address length: taproot/P2WSH are 62 with a 2-letter prefix (bc1p…), 63 with 3 (myt1p…)
     },
 
     // Block explorer URLs

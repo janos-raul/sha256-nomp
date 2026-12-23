@@ -37,7 +37,7 @@
     "validateWorkerUsername": true,
     "addressPrefix": "myt1",
     "minLength": 26,
-    "maxLength": 46
+    "maxLength": 63
   },
 
   "explorer": {
