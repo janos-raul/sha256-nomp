@@ -4,6 +4,10 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+### Changed
+
+- **`/api/stats` counts merge-mining in an aux coin's `hashrate`.** Trackers such as miningpoolstats read only `hashrate`, `workerCount` and `minerCount`, so a coin that is only merge-mined (S256, VMESH) showed 0 there while miners were working on it. An aux coin's `hashrate`, `workerCount` and `minerCount` now include its merged hashrate, workers and miners, the way large multi-coin pools report merged coins. The direct part stays in the new `directHashrate`, `directHashrateString`, `directWorkerCount` and `directMinerCount` fields, and `mergedHashrate` is unchanged. Only this API response changes: the `global` and `algos` totals, the website, `/api/live_stats` and `/api/pool_stats` still count each hash once.
+
 ## v1.6.7
 
 Requires stratum-pool v1.5.8.

@@ -38,6 +38,41 @@ module.exports = function (logger, portalConfig, poolConfigs) {
     return poolHistoryCache.json;
   }
 
+  /*
+  /api/stats for outside readers (miningpoolstats and other trackers). They
+  read a pool's `hashrate`, `workerCount` and `minerCount` only, so an aux
+  coin that is only merge-mined (S256, VMESH) showed 0 there. Here an aux
+  coin's counts include the miners merge-mining it, the way big multi-coin
+  pools report merged coins. Its own share is kept in direct*.
+  Only this response changes: the stats object, the site, the global and
+  per-algo totals (which would count merged hashes twice) stay as they are.
+  */
+  function statsForApi(stats) {
+    var pools = stats.pools || {};
+    var out = {};
+    var changed = false;
+    Object.keys(pools).forEach(function (name) {
+      var p = pools[name];
+      if (!p || !(p.mergedHashrate > 0)) {
+        out[name] = p;
+        return;
+      }
+      changed = true;
+      var q = Object.assign({}, p);
+      q.directHashrate = p.hashrate || 0;
+      q.directHashrateString = p.hashrateString || "0 H/s";
+      q.directWorkerCount = p.workerCount || 0;
+      q.directMinerCount = p.minerCount || 0;
+      q.hashrate = q.directHashrate + p.mergedHashrate;
+      q.hashrateString = portalStats.getReadableHashRateString(q.hashrate);
+      q.workerCount = q.directWorkerCount + (p.mergedWorkerCount || 0);
+      q.minerCount = q.directMinerCount + (p.mergedMinerCount || 0);
+      out[name] = q;
+    });
+    if (!changed) return stats;
+    return Object.assign({}, stats, { pools: out });
+  }
+
   // API request tracking
   var apiStats = {
     requests: {},
@@ -73,7 +108,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
     switch (method) {
       case "stats":
         res.header("Content-Type", "application/json");
-        res.end(JSON.stringify(portalStats.stats));
+        res.end(JSON.stringify(statsForApi(portalStats.stats)));
 
         // Log and track
         var duration = Date.now() - requestStart;
