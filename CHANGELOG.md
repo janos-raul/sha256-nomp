@@ -7,6 +7,8 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 ### Changed
 
 - **Bitcoin merge-mines VMESH too.** The example `pool_configs/bitcoin.json` adds `auxCoins.vargamesh` to its `standard` group, so solo miners on ports 50212–50217 mine BTC + S256 + VMESH, like Bitcoin Silver. Its merged-mining comment no longer says "BTCS jobs".
+- **The admin dashboard shows merge-mined hashrate and miners.** The overview's pool summary and the pool cards showed 0 for a coin that is only merge-mined (S256, VMESH); they now show e.g. `1.61 PH/s merged`, and such a pool no longer counts as idle. Total hashrate and active miners still count each hash once.
+- **MiningChamp links** go to the pool's own page.
 
 ### Fixed
 

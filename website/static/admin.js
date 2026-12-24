@@ -545,7 +545,8 @@
 
           // Status determination
           const isEnabled = config.enabled !== false;
-          const hasMiners = stats && stats.minerCount > 0;
+          const hasMiners =
+            stats && (stats.minerCount > 0 || stats.mergedMinerCount > 0);
           const statusColor = isEnabled
             ? hasMiners
               ? "var(--success)"
@@ -627,8 +628,10 @@
                                 </div>
                                 <div class="stat-details">
                                     <div class="stat-label">Pool Hashrate</div>
-                                    <div class="stat-value">${formatHashrate(
-                                      stats.hashrate
+                                    <div class="stat-value">${this.withMerged(
+                                      stats.hashrate,
+                                      stats.mergedHashrate,
+                                      formatHashrate
                                     )}</div>
                                 </div>
                             </div>
@@ -638,7 +641,10 @@
                                 </div>
                                 <div class="stat-details">
                                     <div class="stat-label">Miners</div>
-                                    <div class="stat-value">${stats.minerCount}
+                                    <div class="stat-value">${this.withMerged(
+                                      stats.minerCount,
+                                      stats.mergedMinerCount
+                                    )}
                                         ${
                                           stats.soloMinerCount > 0
                                             ? `<span style="font-size: 0.75rem; color: var(--text-muted);"> (${stats.soloMinerCount} solo)</span>`
@@ -864,8 +870,10 @@
                             <div class="detail-section">
                                 <h3><i class="fas fa-chart-line"></i> Live Statistics</h3>
                                 <div class="detail-grid">
-                                    <div><strong>Pool Hashrate:</strong> ${formatHashrate(
-                                      stats.hashrate
+                                    <div><strong>Pool Hashrate:</strong> ${this.withMerged(
+                                      stats.hashrate,
+                                      stats.mergedHashrate,
+                                      formatHashrate
                                     )}</div>
                                     <div><strong>Network Hashrate:</strong> ${
                                       stats.networkHashString ||
@@ -875,12 +883,16 @@
                                       stats.minerCount
                                     } (${stats.poolMinerCount} pool, ${
                                     stats.soloMinerCount
-                                  } solo)</div>
+                                  } solo, ${
+                                    stats.mergedMinerCount || 0
+                                  } merged)</div>
                                     <div><strong>Workers:</strong> ${
                                       stats.workerCount
                                     } (${stats.poolWorkerCount} pool, ${
                                     stats.soloWorkerCount
-                                  } solo)</div>
+                                  } solo, ${
+                                    stats.mergedWorkerCount || 0
+                                  } merged)</div>
                                     <div><strong>Network Difficulty:</strong> ${formatDifficulty(
                                       stats.networkDiff
                                     )}</div>
@@ -1080,8 +1092,12 @@
             }
                                 </span>
                             </td>
-                            <td>${pool.miners}</td>
-                            <td>${formatHashrate(pool.hashrate)}</td>
+                            <td>${this.withMerged(pool.miners, pool.mergedMiners)}</td>
+                            <td>${this.withMerged(
+                              pool.hashrate,
+                              pool.mergedHashrate,
+                              formatHashrate
+                            )}</td>
                             <td>${pool.blocks}</td>
                         </tr>
                     `;
@@ -1492,6 +1508,15 @@
 
       // Scroll to bottom
       logContent.scrollTop = logContent.scrollHeight;
+    },
+
+    // A coin's own figure plus what is merge-mined through a parent coin:
+    // "0 H/s", "1.61 PH/s merged" or "2.00 TH/s + 1.61 PH/s merged"
+    withMerged: function (direct, merged, format) {
+      const show = format || String;
+      if (!(merged > 0)) return show(direct || 0);
+      if (!(direct > 0)) return show(merged) + " merged";
+      return show(direct) + " + " + show(merged) + " merged";
     },
 
     escapeHtml: function (unsafe) {

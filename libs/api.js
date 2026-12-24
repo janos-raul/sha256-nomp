@@ -654,6 +654,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
                   poolWorkerCount: poolStats.poolWorkerCount || 0,
                   soloMinerCount: poolStats.soloMinerCount || 0,
                   soloWorkerCount: poolStats.soloWorkerCount || 0,
+                  mergedHashrate: poolStats.mergedHashrate || 0,
+                  mergedMinerCount: poolStats.mergedMinerCount || 0,
+                  mergedWorkerCount: poolStats.mergedWorkerCount || 0,
                   blocks: poolStats.blocks || {},
                   pending: poolStats.pending || {},
                 }
@@ -731,6 +734,11 @@ module.exports = function (logger, portalConfig, poolConfigs) {
             var poolMinerCount = poolStats.minerCount || 0;
             var poolWorkerCount = poolStats.workerCount || 0;
             var poolHashrate = poolStats.hashrate || 0;
+            // Merge-mined via a parent coin: shown apart, never added to the
+            // totals above, which already count these hashes on the parent
+            var mergedMinerCount = poolStats.mergedMinerCount || 0;
+            var mergedWorkerCount = poolStats.mergedWorkerCount || 0;
+            var mergedHashrate = poolStats.mergedHashrate || 0;
 
             // Calculate total blocks (pending + confirmed + orphaned)
             var totalBlocks = 0;
@@ -751,6 +759,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
               workers: poolWorkerCount,
               hashrate: poolHashrate,
               hashrateString: poolStats.hashrateString || "0 H/s",
+              mergedMiners: mergedMinerCount,
+              mergedWorkers: mergedWorkerCount,
+              mergedHashrate: mergedHashrate,
               blocks: totalBlocks,
             });
 
@@ -762,11 +773,15 @@ module.exports = function (logger, portalConfig, poolConfigs) {
             };
 
             // Check for issues
-            if (poolMinerCount === 0 && poolWorkerCount === 0) {
+            if (
+              poolMinerCount === 0 &&
+              poolWorkerCount === 0 &&
+              mergedMinerCount === 0
+            ) {
               poolHealth.status = "warning";
               poolHealth.issues.push("No active miners");
             }
-            if (poolHashrate === 0) {
+            if (poolHashrate === 0 && mergedHashrate === 0) {
               poolHealth.status = "warning";
               poolHealth.issues.push("Zero hashrate");
             }
