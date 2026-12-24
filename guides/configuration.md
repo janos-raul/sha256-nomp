@@ -288,7 +288,8 @@ Pool configurations define operational settings for each coin's mining pool. Eac
         "paymentMode": "prop",           // Payment mode: "prop" or "pplnt"
         "poolFee": 2.0,                  // Pool mining fee (2.0 = 2%) - applied AFTER rewardRecipients
         "soloFee": 2.0,                  // Solo mining fee (2.0 = 2%) - applied AFTER rewardRecipients
-        "paymentInterval": 3600,         // Payment interval in seconds (3600 = 1 hour)
+        "paymentInterval": 3600,         // Longest time between payment cycles, in seconds (3600 = 1 hour).
+                                         // A found block starts one sooner, see "When payments run" below
         "minimumPayment": 0.01,          // Minimum payout for pool miners
         "minimumPayment_solo": 0.01,     // Minimum payout for solo miners
         "maxBlocksPerPayment": 5,        // Maximum blocks to process per payment run
@@ -433,6 +434,14 @@ Understanding how fees work is crucial for proper pool operation:
 ```
 
 This approach keeps accounting simple and transparent for your miners.
+
+#### When payments run (`paymentInterval`)
+
+- A payment cycle runs at the latest `paymentInterval` seconds after the previous one (or after the portal starts).
+- **A found block starts a cycle early.** Every `confirmationsInterval` seconds (default 120) the payment processor looks for newly found blocks of that coin; if there is one, it runs a cycle right away, at most once a minute. The log shows `Payment cycle started early (new block found)`.
+- An early cycle is a full one: it updates immature balances and also pays every block that has reached `minConf`. The `paymentInterval` timer then starts again.
+
+So a coin that finds blocks often pays more often than `paymentInterval`, and one that rarely finds blocks pays on the plain interval.
 
 #### Payout funds and change (`changeMinConf`)
 
