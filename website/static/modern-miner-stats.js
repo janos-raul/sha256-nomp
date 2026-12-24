@@ -618,7 +618,6 @@ $(document).ready(function () {
 
         // Check for worker count changes
         var wc = 0;
-        var rebuilt = false;
 
         for (var w in statData.workers) {
           wc++;
@@ -629,17 +628,14 @@ $(document).ready(function () {
         if (_workerCount != wc) {
           if (typeof rebuildWorkerDisplay === "function") {
             rebuildWorkerDisplay();
-            rebuilt = true;
           }
           _workerCount = wc;
         }
 
-        rebuilt = rebuilt || updateChartData();
+        updateChartData();
         updateStats();
-
-        if (!rebuilt) {
-          updateWorkerStats();
-        }
+        // always, also after a rebuild: new table rows only hold "…"
+        updateWorkerStats();
       });
     });
   }
