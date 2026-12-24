@@ -40,6 +40,7 @@
     .worker-badge { flex: none; padding: 2px 6px; font: 600 9.5px/1.4 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--line-hi); border-radius: var(--r); white-space: nowrap; }
     .worker-badge.badge-pool { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
     .worker-badge.badge-solo { color: var(--aux); border-color: color-mix(in srgb, var(--aux) 55%, transparent); background: var(--aux-soft); }
+    .mw-idle { margin-top: 3px; font: 500 10.5px/1.3 var(--font-mono); color: var(--muted); }
     .worker-badge.badge-warn { color: var(--warn, #f2b33d); border-color: color-mix(in srgb, var(--warn, #f2b33d) 55%, transparent); }
     .mw-warning { margin: 0 0 12px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--warn, #f2b33d) 55%, transparent); border-radius: 6px; color: var(--warn, #f2b33d); font: 500 12px var(--font-mono); line-height: 1.6; }
     .worker-badge.badge-merged { color: var(--good); border-color: color-mix(in srgb, var(--good) 55%, transparent); }
@@ -197,10 +198,12 @@
         if (workerObj && workerObj.mergedMissing) {
             badges += '<span class="worker-badge badge-warn" title="No payout address set for ' + mwEsc(mwMissingSyms(workerObj.mergedMissing).join(', ')) + ': blocks found on it are not paid to you">no ' + mwEsc(mwMissingSyms(workerObj.mergedMissing).join(' + ')) + ' address</span>';
         }
+        // shown by updateWorkerStats() while a pool worker is idle
+        var idle = isSolo ? '' : '<div class="mw-idle" id="statsIdle' + htmlSafeName + '" style="display:none" title="Not mining in pool mode now. Its shares stay in the open pool round and are paid when pool miners find the next block.">Idle, shares still pending</div>';
         var cell = function (id) { return '<td id="' + id + htmlSafeName + '">…</td>'; };
         $('#workersRows').append(
             '<tr id="worker_' + htmlSafeName + '">' +
-            '<td><div class="mw-name"><strong>' + mwEsc(displayName) + '</strong>' + badges + '</div></td>' +
+            '<td><div class="mw-name"><strong>' + mwEsc(displayName) + '</strong>' + badges + '</div>' + idle + '</td>' +
             cell('statsHashrate') + cell('statsHashrateAvg') + cell('statsDiff') + cell('statsShares') + cell('statsEffort') +
             cell('statsBestShare') + cell('statsLastShare') + cell('statsConnShares') + cell('statsPing') + cell('statsLuckDays') +
             '</tr>');

@@ -403,6 +403,14 @@ function updateWorkerStats() {
     $("#statsEffort" + htmlSafeWorkerName).html(
       window.effortHtml ? window.effortHtml(worker.effort) : "—",
     );
+    // Pool workers stay listed while they have shares in the open round, even
+    // long after they stopped: say so instead of showing a bare 0 H/s
+    $("#statsIdle" + htmlSafeWorkerName).toggle(
+      !isSolo &&
+        !(worker.hashrate > 0) &&
+        worker.currRoundShares > 0 &&
+        Date.now() / 1000 - (worker.currRoundTime || 0) > 3600,
+    );
     var timeAgoText = getTimeAgoString(worker.currRoundTime);
     // If it contains 'm', 'h', or 'd', it's been over a minute (stale)
     var isStale =
