@@ -1,6 +1,6 @@
 # Miner Options
 
-What miners can set from their side: solo mining, the stratum password parameters, their own vardiff timing (where the port allows it) and `mining.multi_version`. Back to the [README](../README.md).
+What miners can set from their side: solo mining, the stratum password parameters, their own vardiff timing (where the port allows it) and ASICBoost. Back to the [README](../README.md).
 
 ## Solo Mining
 
@@ -57,40 +57,8 @@ How it behaves:
 Example: `-p m=solo,tt=30,rt=180,vp=20` requests a 30-second target time between shares, retargeting
 every 180 seconds, with 20% variance tolerance — each only honored if that port's config allows it.
 
-## Multi-Version Support (mining.multi_version)
+## ASICBoost (version rolling)
 
-SHA256-NOMP supports the `mining.multi_version` stratum extension for overt AsicBoost mining. This is an alternative to `mining.configure` version rolling.
+ASICBoost works on every port without any setting. The miner negotiates it with `mining.configure` (BIP 310), as current ASIC firmware does, and may roll the BIP 320 version bits (mask `1fffe000`).
 
-### Enabling Multi-Version
-
-Add the `multiVersion` configuration to your coin config (`coins/*.json`):
-
-```javascript
-{
-    "name": "bitcoin",
-    "symbol": "BTC",
-    "algorithm": "sha256",
-    // ... other settings ...
-
-    "multiVersion": {
-        "enabled": true,                    // Enable mining.multi_version support
-        "maxVersions": 4,                   // Maximum versions a miner can request (1-16)
-        "generationMode": "sequential"      // Version generation mode
-    }
-}
-```
-
-### How It Works
-
-1. Miner sends: `{"method": "mining.multi_version", "params": [4]}`
-2. Pool responds with `result: true` if enabled
-3. Pool sends jobs with multiple versions in `mining.notify`
-4. Miner can use any of the provided versions for share submission
-
-### Miner Compatibility
-
-Miners supporting `mining.multi_version`:
-
-- Custom firmware with multi_version support
-- Some Bitmain firmware variants
-- Mining proxies with multi_version capability
+`mining.multi_version` is no longer supported: a miner that asks for it gets the error `Unknown method` and mines without it.

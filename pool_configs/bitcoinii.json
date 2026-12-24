@@ -1,7 +1,6 @@
 {
   "enabled": true,
   "coin": "bitcoinii.json",
-  "asicboost": true,
   "blockIdentifier": "sha256-mining.go.ro",
 
   "security": {

@@ -29,3 +29,7 @@ ESF is moving to BLAKE2b and is no longer in this repo. `pool_configs/` is never
 ## After 1.6.8 (`changeMinConf`)
 
 New optional pool config field `paymentProcessing.changeMinConf`: the wallet's own change counts as payout funds after that many confirmations instead of `minConf`. `pool_configs/` is never overwritten by an update, so add `"changeMinConf": 1` next to `minConf` in your own configs, except for coins whose daemon enforces `minconf` in `sendmany` (Bitcoin Cash Node), then restart the portal. Without it nothing changes. See [Payout funds and change](configuration.md#payout-funds-and-change-changeminconf).
+
+## After 1.6.8 (ASICBoost settings)
+
+Nothing has to change. `coins/` and `pool_configs/` are never overwritten by an update, so your own files keep `asicboost`, `enforcePoolVersionMask`, `asicboostMinDifficulty`, `asicboostMaxClients` and `multiVersion`; they have no effect and can be deleted. A `versionMask` of `0x3fffe000` works as `0x1fffe000`.

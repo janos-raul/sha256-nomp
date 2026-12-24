@@ -1,7 +1,6 @@
 {
   "enabled": true,
   "coin": "mytherra.json",
-  "asicboost": true,
   "blockIdentifier": "",
 
   "security": {

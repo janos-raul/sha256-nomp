@@ -15,7 +15,6 @@
     "emitInvalidBlockHashes": false,
     "validateWorkerUsername": true,
     "tcpProxyProtocol": false,
-    "asicboost": true,
     "banning": {
       "enabled": true,
       "time": 300,

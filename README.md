@@ -15,8 +15,7 @@ Usage of this software requires abilities with sysadmin, database admin, coin da
 ### Features
 
 - ✅ **Solo Mining Support** - Miners can mine solo with `m=solo` password parameter ([Miner Options](guides/miner-options.md))
-- ✅ **ASICBoost Support** - Full support with version rolling for mining optimization
-- ✅ **Multi-Version Support** - `mining.multi_version` extension for overt AsicBoost ([Miner Options](guides/miner-options.md#multi-version-support-miningmulti_version))
+- ✅ **ASICBoost Support** - Version rolling (BIP 310/320) on every port ([Miner Options](guides/miner-options.md#asicboost-version-rolling))
 - ✅ **Fixed Payment System** - Resolved double fee deduction issue (v1.4.1)
 - ✅ **Multiple Payment Modes** - PROP and PPLNT payment systems ([Configuration](guides/configuration.md#pool-config))
 - ✅ **Dual Mining** - Support pool and solo mining simultaneously
@@ -152,7 +151,7 @@ npm start
 ### Guides
 
 - [Configuration](guides/configuration.md) - portal, coin and pool configs, fees, payment modes, blocknotify, block confirmations
-- [Miner Options](guides/miner-options.md) - solo mining, password parameters (`m=solo`, `d=`, `md=`, `tt=`/`rt=`/`vp=`), `mining.multi_version`
+- [Miner Options](guides/miner-options.md) - solo mining, password parameters (`m=solo`, `d=`, `md=`, `tt=`/`rt=`/`vp=`), ASICBoost
 - [Merged Mining](guides/merged-mining.md) - aux coins for solo miners (S256, VMESH): miner and operator setup
 - [Admin Center](guides/admin-center.md) - web administration panel and password hash setup
 - [Upgrading](guides/upgrading.md) - updating a running pool, version-specific steps

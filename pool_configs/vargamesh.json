@@ -1,7 +1,6 @@
 {
   "enabled": true,
   "coin": "vargamesh.json",
-  "asicboost": true,
   "blockIdentifier": "sha256-mining.go.ro",
   "_comment_mergedMining": "VargaMesh (VMESH, chain ID 22093 = 0x564D) can only be merge-mined: AuxPoW is mandatory from block 1, so this pool has no ports. Parent pools merge-mine it for their solo miners (auxCoins.vargamesh in bitcoinsilver.json, mode getblocktemplate); this pool's payment processor pays those VMESH solo blocks to the miners' vmesh= addresses. Keep paymentProcessing.enabled and paymentProcessing.soloMining on, and use the same daemon/wallet and pool address as auxCoins.vargamesh.",
   "security": {

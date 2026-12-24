@@ -814,11 +814,6 @@
                                     <div><strong>Address:</strong> <code>${this.escapeHtml(
                                       config.address || "N/A"
                                     )}</code></div>
-                                    <div><strong>ASICBoost:</strong> ${
-                                      config.asicboost
-                                        ? '<span style="color: var(--success);">Enabled</span>'
-                                        : '<span style="color: var(--text-muted);">Disabled</span>'
-                                    }</div>
                                 </div>
                             </div>
 

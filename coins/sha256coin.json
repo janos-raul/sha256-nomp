@@ -4,17 +4,8 @@
   "symbol": "S256",
   "algorithm": "sha256",
   "reward": "POW",
-  "asicboost": true,
-  "versionMask": "0x3fffe000",
-  "enforcePoolVersionMask": true,
+  "versionMask": "0x1fffe000",
   "versionRollingMinBits": 16,
-  "asicboostMinDifficulty": 1000,
-  "asicboostMaxClients": 1000,
-  "multiVersion": {
-    "enabled": true,
-    "maxVersions": 4,
-    "generationMode": "sequential"
-  },
   "coinbasePayouts": {
     "enabled": false,
     "coinbaseOnly": false,

@@ -150,13 +150,10 @@ Inside the `coins` directory, ensure a json file exists for your coin. The coin 
     "algorithm": "sha256",
     "reward": "POW",
 
-    // ASICBoost configuration
-    "asicboost": true,                    // Enable ASICBoost with version rolling
-    "versionMask": "0x3fffe000",          // Version mask for ASICBoost
-    "enforcePoolVersionMask": true,       // Enforce version mask
-    "versionRollingMinBits": 16,          // Minimum bits for version rolling
-    "asicboostMinDifficulty": 1000,       // Minimum difficulty for ASICBoost
-    "asicboostMaxClients": 1000,          // Maximum ASICBoost clients
+    // ASICBoost (version rolling) is always available; both settings are optional
+    "versionMask": "0x1fffe000",          // Version bits miners may roll. Default: the BIP320 mask 0x1fffe000,
+                                          // which is also the maximum (bits outside it are ignored)
+    "versionRollingMinBits": 16,          // Bits a miner needs when it does not say so itself (default 16)
 
     // Coinbase and transaction settings
     "coinbasePayouts": {
@@ -207,7 +204,7 @@ Inside the `coins` directory, ensure a json file exists for your coin. The coin 
 
 - The value that actually gates payouts is `pool_configs/<coin>.json` -> `paymentProcessing.minConf` — the coin config's own `minConf` is a reference/documentation copy only and isn't read by the payment processor
 - Bitcoin typically uses 101 confirmations, Bitcoin Silver uses 201
-- ASICBoost is enabled by default for optimal performance with modern ASIC miners
+- ASICBoost needs no setting: every port offers version rolling to miners that ask for it
 - The `rpc` section is for reference only; the portal connects to the daemons listed in `pool_configs/<coin>.json`
 
 ## Pool config
@@ -230,7 +227,6 @@ Pool configurations define operational settings for each coin's mining pool. Eac
     // Basic settings
     "enabled": true,                        // Enable this pool
     "coin": "bitcoin.json",                 // Reference to coin config file
-    "asicboost": true,                      // Enable ASICBoost for this pool
     "blockIdentifier": "",                  // Text embedded in the coinbase scriptSig, wrapped in slashes
                                             // (e.g. "mypool.com" -> "/mypool.com/"). Passed per-coin all the
                                             // way through to the built transaction — safe to set differently
