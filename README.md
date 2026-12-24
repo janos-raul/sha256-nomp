@@ -127,7 +127,7 @@ SHA256-NOMP uses three types of configuration files:
 - **coins/\*.json** - Coin-specific configurations (blockchain settings)
 - **pool_configs/\*.json** - Pool operational configurations (ports, fees, payments)
 
-Every field, the fee setup and the payment modes are explained in the [Configuration](guides/configuration.md) guide. Point each coin daemon's `blocknotify` at the portal so new blocks reach miners at once (see [Block notifications](guides/configuration.md#block-notifications-blocknotify)):
+Every field, the fee setup and the payment modes are explained in the [Configuration](guides/configuration.md) guide. If payouts are held back with `Insufficient funds` right after an earlier payout, see [`changeMinConf`](guides/configuration.md#payout-funds-and-change-changeminconf). Point each coin daemon's `blocknotify` at the portal so new blocks reach miners at once (see [Block notifications](guides/configuration.md#block-notifications-blocknotify)):
 
 ```
 blocknotify=node /home/user/sha256-nomp/scripts/cli.js blocknotify bitcoin %s

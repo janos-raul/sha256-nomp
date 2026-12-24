@@ -32,6 +32,7 @@
   "paymentProcessing": {
     "txfee": 0.0004,
     "minConf": 201,
+    "changeMinConf": 1,
     "enabled": true,
     "soloMining": true,
     "paymentMode": "prop",

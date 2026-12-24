@@ -81,6 +81,28 @@ function SetupForPool(logger, poolOptions, setupFinished) {
     );
   }
 
+  // Confirmations the wallet's own change needs before it counts as funds for
+  // a payout (coins at any address but the pool's own; block rewards always
+  // wait for minConf). Unset = minConf. Only for daemons whose sendmany
+  // ignores its minconf argument (current Bitcoin Core and its forks): others
+  // (Bitcoin Cash Node) would refuse to spend that change.
+  var changeMinConf = minConfPayout;
+  if (processingConfig.changeMinConf !== undefined) {
+    var changeConf = Number(processingConfig.changeMinConf);
+    if (Number.isInteger(changeConf) && changeConf >= 1) {
+      changeMinConf = Math.min(changeConf, minConfPayout);
+    } else {
+      logger.warning(
+        logSystem,
+        logComponent,
+        "Invalid changeMinConf " +
+          JSON.stringify(processingConfig.changeMinConf) +
+          " (whole number, 1 or more), using minConf " +
+          minConfPayout,
+      );
+    }
+  }
+
   // minimum paymentInterval of 60 seconds
   var paymentIntervalSecs = Math.max(
     processingConfig.paymentInterval || 120,
@@ -181,7 +203,11 @@ function SetupForPool(logger, poolOptions, setupFinished) {
   logger.debug(
     logSystem,
     logComponent,
-    logComponent + " minConf: " + minConfShield,
+    logComponent +
+      " minConf: " +
+      minConfShield +
+      ", changeMinConf: " +
+      changeMinConf,
   );
   logger.debug(
     logSystem,
@@ -477,9 +503,14 @@ function SetupForPool(logger, poolOptions, setupFinished) {
     });
   }
 
+  // CashAddr wallets list "bitcoincashii:q..." where the config may have "q..."
+  function bareAddress(address) {
+    return String(address || "").split(":").pop();
+  }
+
   //get t_address coinbalance
   function listUnspent(addr, notAddr, minConf, displayBool, callback) {
-    fetchSpendableUtxos(minConf, function (error, utxos) {
+    fetchSpendableUtxos(Math.min(minConf, changeMinConf), function (error, utxos) {
       if (error) {
         callback = function () {};
         callback(true);
@@ -501,6 +532,13 @@ function SetupForPool(logger, poolOptions, setupFinished) {
           continue;
         }
         if (coinbaseOnlyInputs && utxo.generated !== true) {
+          continue;
+        }
+        // below minConf only change counts, not coins paid to the pool address
+        if (
+          utxo.confirmations < minConf &&
+          bareAddress(utxo.address) === bareAddress(poolOptions.address)
+        ) {
           continue;
         }
         tBalance += parseFloat(utxo.amount || 0);

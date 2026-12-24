@@ -281,6 +281,8 @@ Pool configurations define operational settings for each coin's mining pool. Eac
     "paymentProcessing": {
         "txfee": 0.0004,                 // Transaction fee for payouts
         "minConf": 101,                  // Confirmations before payment (must match coin config)
+        "changeMinConf": 1,              // Optional: confirmations before the wallet's own change counts
+                                         // as funds for a payout (default: minConf). See the notes below
         "enabled": true,                 // Enable automatic payments
         "soloMining": true,              // Enable solo mining mode
         "paymentMode": "prop",           // Payment mode: "prop" or "pplnt"
@@ -431,6 +433,29 @@ Understanding how fees work is crucial for proper pool operation:
 ```
 
 This approach keeps accounting simple and transparent for your miners.
+
+#### Payout funds and change (`changeMinConf`)
+
+Before each payout the portal checks that the wallet covers everything it owes: the blocks that just reached `minConf`, plus all balances still below `minimumPayment`. If it doesn't, it logs `Insufficient funds (...) to process payments` and tries again on the next cycle. Nothing is lost, the payout is only delayed.
+
+Every payout sends the rest of the coins it spent back to the wallet as change, on a new address. `paymentProcessing.changeMinConf` sets how many confirmations that change needs before the check counts it:
+
+| `changeMinConf` | Change counts after | Block rewards count after |
+|---|---|---|
+| not set (default) | `minConf` | `minConf` |
+| `1` (recommended where supported) | 1 confirmation | `minConf` |
+
+- Without it, the pool's fees can sit in fresh change for hours, and payouts wait although the wallet could send them.
+- "Change" here means every coin that is not on the pool's own `address`. Coins paid to the pool `address` always wait for `minConf`.
+- It must be a whole number, 1 or more. A value above `minConf` acts as `minConf`; an invalid one is ignored with a warning in the log.
+- It only changes the check, not when a block counts as confirmed or what miners are paid.
+
+**Which coins can use it:** only those whose daemon ignores the `minconf` argument of `sendmany`. Check with `<coin>-cli help sendmany`:
+
+- `minconf ... Ignored dummy value`: set `"changeMinConf": 1`. This is the case for every coin in this repo (Bitcoin, Bitcoin Silver, Bitcoin II, Bitcoin Gold, Mytherra, SHA256COIN, VargaMesh) and for Bitcoin Cash II.
+- `minconf ... Only use the balance confirmed at least this many times`: **leave it out.** Bitcoin Cash Node (BCH) works this way: the check would pass, but the daemon would refuse to spend the change.
+
+Restart the portal after changing it.
 
 **Coinbase Payouts (`coinbasePayouts`) Explained:**
 

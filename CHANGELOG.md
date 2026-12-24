@@ -4,6 +4,10 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+### Added
+
+- **`paymentProcessing.changeMinConf`** (pool config, optional): how many confirmations the wallet's own change needs before it counts as funds for a payout. Until now change waited for the full `minConf` like a block reward, so right after a payout the pool could log `Insufficient funds` and hold back the next payouts although the wallet could pay them. Block rewards still wait for `minConf`. Without the setting nothing changes. The example pool configs set it to 1. **Operators:** add `"changeMinConf": 1` to your own `pool_configs/*.json` (deploys never touch them), but **not for Bitcoin Cash (BCHN)**: see [Payout funds and change](guides/configuration.md#payout-funds-and-change-changeminconf).
+
 ### Changed
 
 - **Bitcoin merge-mines VMESH too.** The example `pool_configs/bitcoin.json` adds `auxCoins.vargamesh` to its `standard` group, so solo miners on ports 50212–50217 mine BTC + S256 + VMESH, like Bitcoin Silver. Its merged-mining comment no longer says "BTCS jobs".
