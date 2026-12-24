@@ -26,10 +26,10 @@ With ElevenSeventyFive (ESF) configured, its pool ID changed from `esf1175coin` 
 
 ESF is moving to BLAKE2b and is no longer in this repo. `pool_configs/` is never overwritten by an update, so on a running pool that merge-mines ESF, before restarting: remove `elevenseventyfive` from every parent's `mergedMining.auxCoins` and `groups` (a parent must not list an aux coin whose pool config is missing or disabled), give the former ESF ports another `auxGroup` or none, and set `"enabled": false` in `pool_configs/elevenseventyfive.json` (or remove it). ESF's Redis data can stay. New in the example configs: a 10M start-diff port (x7) on every coin; add it to your own configs if you want it. `/api/stats` now counts merged hashrate in an aux coin's `hashrate` and has `status`/`merged_into` (see [Merged Mining](merged-mining.md)); trackers need no change.
 
-## After 1.6.8 (`changeMinConf`)
+## From 1.6.8 to 1.6.9 (`changeMinConf`)
 
 New optional pool config field `paymentProcessing.changeMinConf`: the wallet's own change counts as payout funds after that many confirmations instead of `minConf`. `pool_configs/` is never overwritten by an update, so add `"changeMinConf": 1` next to `minConf` in your own configs, except for coins whose daemon enforces `minconf` in `sendmany` (Bitcoin Cash Node), then restart the portal. Without it nothing changes. See [Payout funds and change](configuration.md#payout-funds-and-change-changeminconf).
 
-## After 1.6.8 (ASICBoost settings)
+## From 1.6.8 to 1.6.9 (ASICBoost settings)
 
 Nothing has to change. `coins/` and `pool_configs/` are never overwritten by an update, so your own files keep `asicboost`, `enforcePoolVersionMask`, `asicboostMinDifficulty`, `asicboostMaxClients` and `multiVersion`; they have no effect and can be deleted. A `versionMask` of `0x3fffe000` works as `0x1fffe000`.

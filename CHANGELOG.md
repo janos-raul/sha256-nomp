@@ -4,7 +4,9 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
-Requires stratum-pool v1.5.9.
+## v1.6.9
+
+Requires stratum-pool v1.5.10.
 
 ### Added
 
@@ -24,11 +26,11 @@ Requires stratum-pool v1.5.9.
 - **Miner page: the workers table showed only "…" after a worker joined or left.** The live update rebuilt the table but did not fill in the values until the next update. They are now filled in right away.
 - **Miner page: a worker that left stayed in the hashrate chart** and counted in the average at the top until its history ran out. The chart now shows only the workers in the table; a worker that comes back gets its line back, history included.
 - **Taproot addresses are accepted on every segwit coin.** The coin files had `addressValidation.maxLength` 46, which refused taproot (`…1p…`) and P2WSH usernames at login: they are 62 characters with a 2-letter prefix and 63 with a 3-letter one. Taproot is active on all of these coins. `maxLength` is now 62 for Bitcoin, Bitcoin Silver, SHA256COIN and Bitcoin II, and 63 for Mytherra and Bitcoin Gold. **Operators:** set it in your own `coins/*.json` (deploys never touch `coins/`).
-- **ASICBoost: miners that ask for the full version mask** could have shares refused, because the pool offered bit 29 but did not accept it (stratum-pool, next release). The example coin files now have `versionMask` `0x1fffe000`; an old `0x3fffe000` is cut down to it, so existing files need no change.
+- **ASICBoost: miners that ask for the full version mask** could have shares refused, because the pool offered bit 29 but did not accept it (stratum-pool v1.5.10). The example coin files now have `versionMask` `0x1fffe000`; an old `0x3fffe000` is cut down to it, so existing files need no change.
 
 ### Removed
 
-- **`mining.multi_version`** (stratum-pool, next release): it refused most of the shares sent with it. ASICBoost through `mining.configure` is unchanged.
+- **`mining.multi_version`** (stratum-pool v1.5.10): it refused most of the shares sent with it. ASICBoost through `mining.configure` is unchanged.
 - Settings that had no effect, from the example configs and guides: `asicboost`, `enforcePoolVersionMask`, `asicboostMinDifficulty`, `asicboostMaxClients` and `multiVersion`. You can delete them from your own files. The admin page no longer shows ASICBoost as enabled or disabled: it is always on.
 
 ## v1.6.8
