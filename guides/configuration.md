@@ -320,9 +320,9 @@ Pool configurations define operational settings for each coin's mining pool. Eac
             "varDiff": {                 // Variable difficulty settings
                 "minDiff": 10000,        // Minimum difficulty
                 "maxDiff": 500000,       // Maximum difficulty
-                "targetTime": 30,        // Target time between shares (seconds)
+                "targetTime": 20,        // Target time between shares (seconds)
                 "retargetTime": 200,     // How often to adjust difficulty (seconds)
-                "variancePercent": 5,    // Allowed variance percentage
+                "variancePercent": 25,   // Allowed variance percentage
 
                 // Optional: lets miners override targetTime/retargetTime/
                 // variancePercent per-connection via tt=/rt=/vp= password
@@ -343,9 +343,9 @@ Pool configurations define operational settings for each coin's mining pool. Eac
             "varDiff": {
                 "minDiff": 50000,
                 "maxDiff": 5000000,
-                "targetTime": 35,
+                "targetTime": 20,
                 "retargetTime": 240,
-                "variancePercent": 5
+                "variancePercent": 25
                 // No minerConfigurable here — this port's varDiff timing
                 // is fully operator-controlled; tt=/rt=/vp= are ignored.
             }
@@ -392,6 +392,18 @@ Each coin has multiple ports with different difficulty ranges:
 - High difficulty ports (e.g., 50214): For large mining operations
 - Very high difficulty ports (e.g., 50216): For massive mining farms
 - Highest difficulty ports (e.g., 50217, start diff 10M): For the largest rigs and rented hashrate
+
+**Vardiff and hashrate swings:**
+
+The hashrate on the site is worked out from the shares of the last `hashrateWindow` seconds (`config.json`, default 600). The fewer shares in that window, the more it swings by luck alone, even with a perfectly steady miner:
+
+| `targetTime` | Shares in 10 minutes | Swing from luck alone |
+|---|---|---|
+| 45 s | about 13 | about 28% |
+| 20 s | about 30 | about 18% |
+
+- `variancePercent` is how far the share pace may be off before the difficulty changes. With only 10 to 15 shares per `retargetTime`, a value like 5 reacts to luck and keeps moving the difficulty; 25 leaves a steady miner alone.
+- Neither setting changes payouts or the chance of finding a block.
 
 **Fee Structure - IMPORTANT:**
 

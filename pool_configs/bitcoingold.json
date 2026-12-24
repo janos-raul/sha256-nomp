@@ -67,9 +67,9 @@
       "varDiff": {
         "minDiff": 1500,
         "maxDiff": 9000000000,
-        "targetTime": 30,
+        "targetTime": 20,
         "retargetTime": 200,
-        "variancePercent": 5,
+        "variancePercent": 25,
         "minerConfigurable": {
           "targetTime": { "min": 15, "max": 120 },
           "retargetTime": { "min": 60, "max": 600 },
@@ -85,9 +85,9 @@
       "varDiff": {
         "minDiff": 5000,
         "maxDiff": 9000000000,
-        "targetTime": 35,
+        "targetTime": 20,
         "retargetTime": 240,
-        "variancePercent": 5,
+        "variancePercent": 25,
         "minerConfigurable": {
           "targetTime": { "min": 15, "max": 120 },
           "retargetTime": { "min": 60, "max": 600 },
@@ -103,9 +103,9 @@
       "varDiff": {
         "minDiff": 25000,
         "maxDiff": 9000000000,
-        "targetTime": 40,
+        "targetTime": 20,
         "retargetTime": 260,
-        "variancePercent": 7,
+        "variancePercent": 25,
         "minerConfigurable": {
           "targetTime": { "min": 15, "max": 120 },
           "retargetTime": { "min": 60, "max": 600 },
@@ -121,9 +121,9 @@
       "varDiff": {
         "minDiff": 100000,
         "maxDiff": 9000000000,
-        "targetTime": 45,
+        "targetTime": 20,
         "retargetTime": 290,
-        "variancePercent": 7,
+        "variancePercent": 25,
         "minerConfigurable": {
           "targetTime": { "min": 15, "max": 120 },
           "retargetTime": { "min": 60, "max": 600 },
@@ -139,9 +139,9 @@
       "varDiff": {
         "minDiff": 1000000,
         "maxDiff": 9000000000,
-        "targetTime": 50,
+        "targetTime": 20,
         "retargetTime": 320,
-        "variancePercent": 7,
+        "variancePercent": 25,
         "minerConfigurable": {
           "targetTime": { "min": 15, "max": 120 },
           "retargetTime": { "min": 60, "max": 600 },
