@@ -238,9 +238,10 @@ function buildChartData() {
 }
 
 function updateChartData() {
-  if (!statData || !statData.history) return false;
+  if (!statData || !statData.history || !workerHashrateChart) return false;
 
   var needsRebuild = false;
+  var current = [];
 
   for (var w in statData.history) {
     var worker = getWorkerNameFromAddress(w);
@@ -271,6 +272,7 @@ function updateChartData() {
     // otherwise be bridged by a straight line until a page refresh. The
     // dataset object is kept, so lines hidden via the legend stay hidden.
     dataset.data = historyPoints(w);
+    current.push(dataset);
   }
 
   if (needsRebuild) {
@@ -279,10 +281,10 @@ function updateChartData() {
       rebuildWorkerDisplay();
     }
     return true;
-  } else if (workerHashrateChart) {
-    workerHashrateChart.update("none");
-    return false;
   }
+  // drops the lines of workers that left
+  workerHashrateChart.data.datasets = current;
+  workerHashrateChart.update("none");
   return false;
 }
 
@@ -501,7 +503,12 @@ function hideIdleWorkers(data) {
     hidden++;
     if (showIdleWorkers) continue;
     delete data.workers[w];
-    if (data.history) delete data.history[w];
+  }
+  // The history covers hours, so it still has workers that left (and the ones
+  // hidden above): chart only the workers in the table. A worker that comes
+  // back gets its whole line again.
+  for (var h in data.history || {}) {
+    if (!data.workers || !data.workers[h]) delete data.history[h];
   }
   $("#idleWorkersNote").toggle(hidden > 0);
   $("#idleWorkersText").text(
