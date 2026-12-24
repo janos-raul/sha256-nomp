@@ -478,6 +478,47 @@ function connSharesTitle(conn) {
 }
 
 // =====================
+// Long idle pool workers
+// =====================
+
+// Pool workers with shares in the open round but none sent for this long are
+// left out of the table, chart and count until they mine again. Display only:
+// their shares stay in the round and are paid when it ends.
+var IDLE_HIDE_SECONDS = 30 * 24 * 3600;
+var showIdleWorkers = false;
+
+function hideIdleWorkers(data) {
+  var hidden = 0;
+  for (var w in data.workers || {}) {
+    var worker = data.workers[w];
+    if (
+      worker.isSolo === true ||
+      worker.hashrate > 0 ||
+      !(worker.currRoundTime > 0) ||
+      Date.now() / 1000 - worker.currRoundTime <= IDLE_HIDE_SECONDS
+    )
+      continue;
+    hidden++;
+    if (showIdleWorkers) continue;
+    delete data.workers[w];
+    if (data.history) delete data.history[w];
+  }
+  $("#idleWorkersNote").toggle(hidden > 0);
+  $("#idleWorkersText").text(
+    hidden +
+      (hidden === 1 ? " pool worker" : " pool workers") +
+      " idle for over 30 days, shares still pending",
+  );
+  $("#idleWorkersToggle").text(showIdleWorkers ? "Hide" : "Show");
+  return data;
+}
+
+function toggleIdleWorkers() {
+  showIdleWorkers = !showIdleWorkers;
+  loadWorkerStats();
+}
+
+// =====================
 // Initialization
 // =====================
 
@@ -487,7 +528,7 @@ function loadWorkerStats() {
 
   $.getJSON(url, function (data) {
     console.log("Received worker data:", data);
-    window.statData = data; // Make it global
+    window.statData = hideIdleWorkers(data); // Make it global
     _workerCount = 0;
 
     for (var w in window.statData.workers) {
@@ -549,6 +590,12 @@ $(document).ready(function () {
     // Initialize chart
     initChart();
 
+    // the site's CSP blocks inline onclick; namespaced as this script is
+    // loaded again on every visit to a miner page
+    $(document)
+      .off("click.idleWorkers")
+      .on("click.idleWorkers", "#idleWorkersToggle", toggleIdleWorkers);
+
     // Load initial data
     loadWorkerStats();
 
@@ -567,7 +614,7 @@ $(document).ready(function () {
       // Only reload worker stats data when global stats update
       // This avoids duplicate API calls
       $.getJSON("/api/worker_stats?addr=" + _miner, function (data) {
-        statData = data;
+        statData = hideIdleWorkers(data);
 
         // Check for worker count changes
         var wc = 0;

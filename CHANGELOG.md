@@ -14,7 +14,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 - **The admin dashboard shows merge-mined hashrate and miners.** The overview's pool summary and the pool cards showed 0 for a coin that is only merge-mined (S256, VMESH); they now show e.g. `1.61 PH/s merged`, and such a pool no longer counts as idle. Total hashrate and active miners still count each hash once.
 - **MiningChamp links** go to the pool's own page.
 - **Vardiff in the example pool configs: `targetTime` 20 and `variancePercent` 25 on every port** (were 30-50 and 5-7). More shares per hashrate window and fewer needless difficulty changes: on a live pool the 10-minute hashrate swing of the same miners went from 31-37% to 12-21% (measured over 2.5 hours). Payouts are not affected. **Operators:** change it in your own `pool_configs/*.json` and restart; see [Vardiff and hashrate swings](guides/configuration.md#pool-config).
-- **Miner page: idle pool workers are labelled "Idle, shares still pending".** A pool-mode worker stays listed while it has shares in the open round, even after it stopped mining, and showed only 0 H/s. The label appears after an hour without shares and goes away when the worker is back.
+- **Miner page: idle pool workers are labelled "Idle, shares still pending".** A pool-mode worker stays listed while it has shares in the open round, even after it stopped mining, and showed only 0 H/s. The label appears after an hour without shares and goes away when the worker is back. After 30 days without a pool share the worker is hidden from the table, chart and count until it mines again, with a note and a "Show" link below the table. Display only: its shares stay in the round.
 
 ### Fixed
 
