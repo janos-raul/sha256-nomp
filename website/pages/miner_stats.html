@@ -148,7 +148,7 @@
     <div id="foundBlocksSection" class="workers-section" data-coins='{{=JSON.stringify(mwCoins).replace(/'/g, "&#39;")}}'>
         <div class="section-divider">
             <h3 class="section-title"><i class="fas fa-cube"></i> Found blocks</h3>
-            <span class="label" id="foundBlocksCount"></span>
+            <span class="label" id="foundBlocksCount" title="Blocks found by this address on all coins, merge-mined ones included: last 24 hours and lifetime. The table lists the latest ones."></span>
         </div>
         <div class="table-wrap">
             <table class="mw-table" id="foundBlocksTable">
@@ -263,6 +263,10 @@
         mwBlocksLoaded = Date.now();
         var coins = {};
         try { coins = JSON.parse(section.getAttribute('data-coins')) || {}; } catch (e) {}
+        // the list below holds only the latest blocks; the totals are counted by the server
+        $.getJSON('/api/miner_blocks?addr=' + encodeURIComponent(_miner), function (c) {
+            if (c && c.total != null) $('#foundBlocksCount').text(c.last24h + ' in 24h · ' + c.total + ' total');
+        });
         $.getJSON('/api/blocks', function (data) {
             var mine = [];
             Object.keys(data || {}).forEach(function (pool) {
@@ -275,7 +279,6 @@
             mine.sort(function (x, y) { return (y.b.time || 0) - (x.b.time || 0); });
             var table = document.getElementById('foundBlocksTable');
             var tbody = table.querySelector('tbody');
-            $('#foundBlocksCount').text(mine.length ? mine.length + (mine.length === 1 ? ' block' : ' blocks') : '');
             if (!mine.length) {
                 tbody.innerHTML = '<tr><td colspan="8"><div class="mw-empty"><i class="fas fa-cube"></i> No blocks found yet</div></td></tr>';
                 if (window.paginateRows) window.paginateRows(table, [], 10);

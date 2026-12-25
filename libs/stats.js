@@ -412,7 +412,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
   // to the parent-chain worker that found it.
   var mergedHashCache = { at: 0, byPool: null };
   function markMergedBlocks(allBlocks, done) {
-    var apply = function (byPool) {
+    loadMergedHashes(function (byPool) {
       Object.keys(allBlocks).forEach(function (id) {
         var block = allBlocks[id];
         var hashes = byPool[String(block.pool).toLowerCase()];
@@ -424,10 +424,14 @@ module.exports = function (logger, portalConfig, poolConfigs) {
         }
       });
       done();
-    };
+    });
+  }
+
+  // aux coin -> block hash -> { by, worker } from those logs; {} on error
+  function loadMergedHashes(cback) {
     // the aux logs hold up to 1000 entries per coin; parse them at most every 15s
     if (mergedHashCache.byPool && Date.now() - mergedHashCache.at < 15000) {
-      return apply(mergedHashCache.byPool);
+      return cback(mergedHashCache.byPool);
     }
     var lookups = [];
     Object.keys(mergedMiningInfo).forEach(function (parent) {
@@ -435,13 +439,13 @@ module.exports = function (logger, portalConfig, poolConfigs) {
         lookups.push({ parent: parent, aux: aux.name });
       });
     });
-    if (!lookups.length || !redisStats) return done();
+    if (!lookups.length || !redisStats) return cback({});
     redisStats.multi(
       lookups.map(function (l) {
         return ["lrange", l.parent + ":auxBlocks:" + l.aux, 0, -1];
       }),
     ).exec(function (err, replies) {
-      if (err || !replies) return done();
+      if (err || !replies) return cback({});
       var byPool = {};
       lookups.forEach(function (l, i) {
         var parentSymbol = ((poolConfigs[l.parent] && poolConfigs[l.parent].coin.symbol) || l.parent).toUpperCase();
@@ -454,9 +458,51 @@ module.exports = function (logger, portalConfig, poolConfigs) {
         });
       });
       mergedHashCache = { at: Date.now(), byPool: byPool };
-      apply(byPool);
+      cback(byPool);
     });
   }
+
+  // Blocks an address found on all coins: { last24h, total }. Counted from
+  // the full block sets, because getBlocks only has the latest 50 confirmed
+  // ones per coin. Merge-mined blocks count for the parent-chain address
+  // too, like in the miner page's list. Orphaned blocks are not counted.
+  this.getMinerBlockCounts = function (address, cback) {
+    var since = Date.now() - 24 * 60 * 60 * 1000;
+    var counts = { last24h: 0, total: 0 };
+    var isMiner = function (worker) {
+      return String(worker || "").split(".")[0] === address;
+    };
+    loadMergedHashes(function (byPool) {
+      async.each(
+        redisClients,
+        function (client, done) {
+          var commands = [];
+          client.coins.forEach(function (coin) {
+            ["Pending", "Confirmed", "Pending:solo", "Confirmed:solo"].forEach(function (set) {
+              commands.push(["smembers", coin + ":blocks" + set]);
+            });
+          });
+          client.client.multi(commands).exec(function (err, replies) {
+            if (err || !replies) return done(err || new Error("no reply"));
+            replies.forEach(function (blocks, i) {
+              var merged = byPool[client.coins[Math.floor(i / 4)].toLowerCase()] || {};
+              (blocks || []).forEach(function (data) {
+                var parts = data.split(":"); // hash:txHash:height:worker:time
+                var hit = merged[parts[0]];
+                if (!isMiner(parts[3]) && !(hit && isMiner(hit.worker))) return;
+                counts.total++;
+                if (parseInt(parts[4], 10) >= since) counts.last24h++;
+              });
+            });
+            done();
+          });
+        },
+        function (err) {
+          cback(err, counts);
+        },
+      );
+    });
+  };
 
   function gatherStatHistory() {
     var retentionTime = (

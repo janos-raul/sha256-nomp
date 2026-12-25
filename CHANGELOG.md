@@ -4,6 +4,10 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ## [Unreleased]
 
+### Changed
+
+- **Miner page: "Found blocks" shows the blocks of the last 24 hours and the lifetime total** (e.g. `12 in 24h · 512 total`). The old number only counted the listed blocks (at most the latest 50 confirmed ones per coin and type), so it went up and down. The numbers come from the new `/api/miner_blocks?addr=<address>`.
+
 ## v1.6.9
 
 Requires stratum-pool v1.5.10.
