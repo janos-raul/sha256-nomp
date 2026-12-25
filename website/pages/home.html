@@ -52,6 +52,7 @@
         {{? mergedList.length }}<li class="aux"><span><strong>Merged Mining:</strong> {{=mergedList.join(" &amp; ")}} for solo miners</span></li>{{?}}
         <li class="aux"><span><strong>ASICBoost:</strong> Version rolling on every port</span></li>
         <li class="aux"><span><strong>Tracked on:</strong> <a href="https://miningpoolstats.stream/sha256-mining.go.ro_pools" target="_blank" rel="noopener">MiningPoolStats</a> &middot; <a href="https://miningchamp.com/pool/sha256-mining-pool" target="_blank" rel="noopener">MiningChamp</a> &middot; <a href="https://kissmyhash.com/pools/sha256-mining.go.ro" target="_blank" rel="noopener">KissMyHash</a></span></li>
+        <li class="aux"><span><strong>Rental ready:</strong> <a href="https://www.miningrigrentals.com/" target="_blank" rel="noopener">MiningRigRentals</a> &amp; <a href="https://www.nicehash.com/" target="_blank" rel="noopener">NiceHash</a> compatible</span></li>
       </ul>
       <div class="home-actions">
         <a class="btn primary hot-swapper" href="/getting_started">Start mining</a>
@@ -64,11 +65,20 @@
       {{? branding.heroLogo || branding.logo }}
       <img src="{{=branding.heroLogo || branding.logo}}" alt="{{=poolName}} logo">
       {{??}}
-      <svg width="170" height="170" viewBox="0 0 120 120" role="img" aria-label="{{=poolName}} logo">
-        <polygon points="60,4 108,32 108,88 60,116 12,88 12,32" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
-        <polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="var(--accent-soft)" stroke="var(--line-hi)" stroke-width="1"/>
-        <polygon points="60,32 84,46 84,74 60,88 36,74 36,46" fill="none" stroke="var(--aux)" stroke-width="1"/>
-        <text x="60" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="600" fill="var(--text-hi)">256</text>
+      <svg class="hexcore" width="210" height="210" viewBox="0 0 120 120" role="img" aria-label="{{=poolName}} logo">
+        <!-- ring sent out when a "block" is found -->
+        <polygon class="hc-wave" points="60,32 84,46 84,74 60,88 36,74 36,46"/>
+        <!-- outer frame with a light running around it -->
+        <polygon class="hc-frame" points="60,4 108,32 108,88 60,116 12,88 12,32"/>
+        <polygon class="hc-run" pathLength="100" points="60,4 108,32 108,88 60,116 12,88 12,32"/>
+        <polygon class="hc-body" points="60,18 96,39 96,81 60,102 24,81 24,39"/>
+        <!-- shares flying from the corners into the core -->
+        {{ for (var spoke = 0; spoke < 6; spoke++) { }}
+        <g transform="rotate({{=spoke * 60}} 60 60)"><rect class="hc-share{{? spoke % 2 }} aux{{?}}" x="58.6" y="6" width="2.8" height="2.8" style="animation-delay: -{{=(spoke * 5 % 6) * 0.5}}s"/></g>
+        {{ } }}
+        <polygon class="hc-core" points="60,32 84,46 84,74 60,88 36,74 36,46"/>
+        <polygon class="hc-run aux" pathLength="100" points="60,32 84,46 84,74 60,88 36,74 36,46"/>
+        <text x="60" y="65.8" text-anchor="middle">256</text>
       </svg>
       {{?}}
     </div>
@@ -163,6 +173,39 @@
   .home-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
   .home-logo { border-left: 1px solid var(--line); display: grid; place-items: center; padding: 18px; }
   .home-logo img { max-width: 200px; max-height: 200px; }
+  /* animated hexagon (CSS only); without motion it is the plain logo */
+  .hexcore { max-width: 100%; height: auto; overflow: visible; }
+  .hexcore polygon { fill: none; stroke-width: 1; }
+  .hexcore .hc-frame { stroke: var(--accent); stroke-width: 1.2; }
+  .hexcore .hc-body { fill: var(--accent-soft); stroke: var(--line-hi); }
+  .hexcore .hc-core { fill: var(--panel); stroke: var(--aux); }
+  .hexcore text { font: 600 16px var(--font-mono); fill: var(--text-hi); }
+  .hexcore .hc-run, .hexcore .hc-wave, .hexcore .hc-share { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hexcore .hc-run, .hexcore .hc-wave, .hexcore .hc-share { display: inline; }
+    .hexcore .hc-frame, .hexcore .hc-core { stroke-opacity: 0.35; }
+    .hexcore .hc-run { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 16 34; animation: hc-run 6s linear infinite; }
+    .hexcore .hc-run.aux { stroke: var(--aux); stroke-width: 1.4; animation-duration: 4s; animation-direction: reverse; }
+    .hexcore .hc-share { fill: var(--accent); animation: hc-share 3s ease-in infinite; }
+    .hexcore .hc-share.aux { fill: var(--aux); }
+    .hexcore .hc-wave { stroke: var(--accent); vector-effect: non-scaling-stroke; transform-origin: 60px 60px; animation: hc-wave 6s ease-out infinite; }
+    .hexcore text { animation: hc-hit 6s ease-out infinite; }
+  }
+  @keyframes hc-run { to { stroke-dashoffset: -100; } }
+  @keyframes hc-share {
+    0% { transform: translateY(0); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(27px); opacity: 0; }
+  }
+  @keyframes hc-wave {
+    0% { transform: scale(1); opacity: 0.9; }
+    35%, 100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes hc-hit {
+    0% { fill: var(--accent); }
+    20%, 100% { fill: var(--text-hi); }
+  }
   /* columns sized by their content (a long hashrate takes room from short
      columns instead of wrapping); the stacked layouts below keep equal columns */
   .home-gstats { display: grid; grid-template-columns: repeat(6, auto); margin: -1px 0 0 -1px; }
