@@ -6,7 +6,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ### Changed
 
-- **Miner page: "Found blocks" shows the blocks of the last 24 hours and the lifetime total** (e.g. `12 in 24h · 512 total`). The old number only counted the listed blocks (at most the latest 50 confirmed ones per coin and type), so it went up and down. The numbers come from the new `/api/miner_blocks?addr=<address>`.
+- **Miner page: "Found blocks" shows the blocks of the last 24 hours and the lifetime total** (e.g. `12 in 24h · 512 total`). The old number only counted the listed blocks (at most the latest 50 confirmed ones per coin and type), so it went up and down. The numbers come from the new `/api/miner_blocks?addr=<address>`. A small "Reset" next to them counts from now on instead of the lifetime total, and "Show total" undoes it; it is remembered in that browser only and deletes nothing.
 
 ## v1.6.9
 

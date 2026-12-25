@@ -196,7 +196,8 @@ module.exports = function (logger, portalConfig, poolConfigs) {
         });
         break;
 
-      // how many blocks one address found: last 24 hours and lifetime
+      // how many blocks one address found: last 24 hours, lifetime and,
+      // with &since=<ms timestamp>, from that time on
       case "miner_blocks":
         res.header("Content-Type", "application/json");
         var minerAddress = String(req.query.addr || "").split(".")[0];
@@ -205,7 +206,8 @@ module.exports = function (logger, portalConfig, poolConfigs) {
           trackRequest("miner_blocks", Date.now() - requestStart, true);
           return;
         }
-        portalStats.getMinerBlockCounts(minerAddress, function (err, counts) {
+        var sinceMs = parseInt(req.query.since, 10) || 0;
+        portalStats.getMinerBlockCounts(minerAddress, sinceMs, function (err, counts) {
           if (err) {
             logger.error(logSystem, "MinerBlocks", "Could not count blocks: " + err.message);
             res.status(500);
@@ -214,7 +216,7 @@ module.exports = function (logger, portalConfig, poolConfigs) {
             JSON.stringify(
               err
                 ? { result: "error", message: "Could not count blocks" }
-                : { miner: minerAddress, last24h: counts.last24h, total: counts.total },
+                : Object.assign({ miner: minerAddress }, counts),
             ),
           );
           trackRequest("miner_blocks", Date.now() - requestStart, !!err);

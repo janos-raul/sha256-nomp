@@ -28,6 +28,7 @@
     .balance-icon { display: none; }
     .balance-label { font: 600 10.5px var(--font-display); text-transform: uppercase; letter-spacing: 0.16em; color: var(--muted); }
     .balance-value { font: 600 17px/1.2 var(--font-mono); color: var(--text-hi); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #foundBlocksReset { padding: 0; border: 0; background: none; color: var(--accent); font: 500 11px var(--font-mono); text-decoration: underline; cursor: pointer; }
     .section-divider { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
     .section-line { display: none; }
     .section-title { margin: 0; font: 600 11.5px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.16em; color: var(--text-hi); }
@@ -149,6 +150,7 @@
         <div class="section-divider">
             <h3 class="section-title"><i class="fas fa-cube"></i> Found blocks</h3>
             <span class="label" id="foundBlocksCount" title="Blocks found by this address on all coins, merge-mined ones included: last 24 hours and lifetime. The table lists the latest ones."></span>
+            <button type="button" id="foundBlocksReset" style="display:none"></button>
         </div>
         <div class="table-wrap">
             <table class="mw-table" id="foundBlocksTable">
@@ -256,6 +258,31 @@
         if (d < 86400) return Math.floor(d / 3600) + 'h ago';
         return Math.floor(d / 86400) + 'd ago';
     }
+    // The list holds only the latest blocks; the totals are counted by the
+    // server. "Reset" counts from now on: the time is kept in this browser
+    // only, nothing on the pool changes, and "Show total" undoes it.
+    var mwResetKey = 'blocksSince:' + _miner;
+    function mwResetTime() {
+        try { return parseInt(localStorage.getItem(mwResetKey), 10) || 0; } catch (e) { return 0; }
+    }
+    function loadBlockCounts() {
+        var since = mwResetTime();
+        $.getJSON('/api/miner_blocks?addr=' + encodeURIComponent(_miner) + (since ? '&since=' + since : ''), function (c) {
+            if (!c || c.total == null || since !== mwResetTime()) return;
+            $('#foundBlocksCount').text(c.last24h + ' in 24h · ' +
+                (since ? c.since + ' since ' + new Date(since).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : c.total + ' total'));
+            $('#foundBlocksReset').text(since ? 'Show total' : 'Reset')
+                .attr('title', since ? 'Show the lifetime total again' : 'Count from now on. Only in this browser, no blocks are deleted.')
+                .toggle(since > 0 || c.total > 0);
+        });
+    }
+    $('#foundBlocksReset').on('click', function () {
+        try {
+            if (mwResetTime()) localStorage.removeItem(mwResetKey);
+            else localStorage.setItem(mwResetKey, String(Date.now()));
+        } catch (e) {}
+        loadBlockCounts();
+    });
     var mwBlocksLoaded = 0;
     function loadFoundBlocks() {
         var section = document.getElementById('foundBlocksSection');
@@ -263,10 +290,7 @@
         mwBlocksLoaded = Date.now();
         var coins = {};
         try { coins = JSON.parse(section.getAttribute('data-coins')) || {}; } catch (e) {}
-        // the list below holds only the latest blocks; the totals are counted by the server
-        $.getJSON('/api/miner_blocks?addr=' + encodeURIComponent(_miner), function (c) {
-            if (c && c.total != null) $('#foundBlocksCount').text(c.last24h + ' in 24h · ' + c.total + ' total');
-        });
+        loadBlockCounts();
         $.getJSON('/api/blocks', function (data) {
             var mine = [];
             Object.keys(data || {}).forEach(function (pool) {

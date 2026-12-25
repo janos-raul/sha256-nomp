@@ -466,9 +466,11 @@ module.exports = function (logger, portalConfig, poolConfigs) {
   // the full block sets, because getBlocks only has the latest 50 confirmed
   // ones per coin. Merge-mined blocks count for the parent-chain address
   // too, like in the miner page's list. Orphaned blocks are not counted.
-  this.getMinerBlockCounts = function (address, cback) {
+  // With sinceMs (ms timestamp) also { since }: the blocks found from then on.
+  this.getMinerBlockCounts = function (address, sinceMs, cback) {
     var since = Date.now() - 24 * 60 * 60 * 1000;
     var counts = { last24h: 0, total: 0 };
+    if (sinceMs) counts.since = 0;
     var isMiner = function (worker) {
       return String(worker || "").split(".")[0] === address;
     };
@@ -491,7 +493,9 @@ module.exports = function (logger, portalConfig, poolConfigs) {
                 var hit = merged[parts[0]];
                 if (!isMiner(parts[3]) && !(hit && isMiner(hit.worker))) return;
                 counts.total++;
-                if (parseInt(parts[4], 10) >= since) counts.last24h++;
+                var time = parseInt(parts[4], 10);
+                if (time >= since) counts.last24h++;
+                if (sinceMs && time >= sinceMs) counts.since++;
               });
             });
             done();
