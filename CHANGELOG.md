@@ -6,7 +6,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ### Added
 
-- **Home page: "Rental ready" line** in the welcome card: the pool works with MiningRigRentals and NiceHash.
+- **Home page: "Rental ready" line** in the welcome card: the pool works with MiningRigRentals and NiceHash. The "Rent Hashpower" card on Getting Started links to both.
 
 ### Changed
 
