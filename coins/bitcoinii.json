@@ -11,7 +11,7 @@
     "coinbaseOnly": false,
     "feeHandledInCoinbase": false
   },
-  "txMessages": true,
+  "txMessages": false,
   "txMessageText": "https://github.com/janos-raul/sha256-nomp",
   "segwit": true,
   "taproot": true,
@@ -32,8 +32,8 @@
   },
 
   "explorer": {
-    "txURL": "https://bitcoinii.ddns.net/explorer/tx/",
-    "blockURL": "https://bitcoinii.ddns.net/explorer/block/"
+    "txURL": "https://explorer.bitcoin-ii.org/explorer/tx/",
+    "blockURL": "https://explorer.bitcoin-ii.org/explorer/block/"
   },
 
   "rpc": {

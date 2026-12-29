@@ -16,6 +16,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 ### Fixed
 
+- **Bitcoin II (BC2): the example coin config made blocks that the network rejects.** Since block 57,750 BC2 allows only one OP_RETURN output per transaction, and the pool's own message was a second one next to the segwit commitment (`bad-txns-opreturn-count`). `coins/bitcoinii.json` now has `"txMessages": false`, and its explorer links go to the current explorer. **Operators:** if you mine BC2, change it in your own `coins/bitcoinii.json` and restart.
 - **A coin node's error no longer stops payments.** Two cases in the payment processor: an unexpected error to `gettransaction` crashed the check, and an error to `listunspent` was never passed on, so the check hung. In both, no further check was scheduled and payouts of that coin stopped until another block was found or the pool was restarted. Now the error is logged, the blocks stay pending and the next check runs as usual. No balances were affected.
 
 ## v1.6.9
