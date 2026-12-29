@@ -2013,7 +2013,8 @@ module.exports = function (logger, portalConfig, poolConfigs) {
           }
 
           // Live connections per worker: shares since connect summed over
-          // the worker's connections, earliest connect, average ping. Entries
+          // the worker's connections, earliest connect, average ping and
+          // difficulty. Entries
           // a thread stopped refreshing (restart, crash) are skipped.
           var _conns = {};
           var _connCutoff = Date.now() - 120000;
@@ -2027,7 +2028,8 @@ module.exports = function (logger, portalConfig, poolConfigs) {
             if (!e || !e.w || !(e.t >= _connCutoff)) return;
             var key = (e.solo ? "s|" : "p|") + e.w;
             var c = (_conns[key] = _conns[key] || {
-              connections: 0, since: e.since, accepted: 0, stale: 0, rejected: 0, rtt: null, _rttSum: 0, _rttN: 0,
+              connections: 0, since: e.since, accepted: 0, stale: 0, rejected: 0, avgDiff: null, rtt: null,
+              _rttSum: 0, _rttN: 0, _diffSum: 0, _diffN: 0,
             });
             c.connections++;
             c.since = Math.min(c.since, e.since);
@@ -2038,12 +2040,21 @@ module.exports = function (logger, portalConfig, poolConfigs) {
               c._rttSum += e.rtt;
               c._rttN++;
             }
+            // Connections without a share yet (e.g. NiceHash standby) are
+            // still at the port's start difficulty: not part of the average
+            if (e.a > 0 && e.d > 0) {
+              c._diffSum += e.d;
+              c._diffN++;
+            }
           });
           Object.keys(_conns).forEach(function (key) {
             var c = _conns[key];
             c.rtt = c._rttN ? Math.round((c._rttSum / c._rttN) * 10) / 10 : null;
             delete c._rttSum;
             delete c._rttN;
+            c.avgDiff = c._diffN ? c._diffSum / c._diffN : null;
+            delete c._diffSum;
+            delete c._diffN;
           });
           workerConns[coinStats.name] = _conns;
           delete coinStats.workerConns;

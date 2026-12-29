@@ -2,7 +2,8 @@ var execFile = require("child_process").execFile;
 
 // Publishes this thread's live stratum connections of one pool to Redis
 // (<coin>:workerConns, field "<forkId>:<subscriptionId>" -> JSON) for the
-// miner page: shares since connect (accepted / stale / rejected) and the
+// miner page: shares since connect (accepted / stale / rejected), the
+// connection's current difficulty and the
 // TCP round-trip time the kernel measures for the socket (ss -ti), so the
 // miner needs no ping support. stats.js reads the hash; entries not
 // refreshed within a few intervals are ignored there.
@@ -74,6 +75,7 @@ module.exports = function (logger, poolOptions, pool, redisClient) {
           a: c.shareStats.accepted,
           s: c.shareStats.stale,
           r: c.shareStats.rejected,
+          d: c.difficulty,
           rtt: typeof rtt === "number" ? Math.round(rtt * 10) / 10 : null,
           t: now,
         });

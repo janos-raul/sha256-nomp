@@ -398,9 +398,7 @@ function updateWorkerStats() {
     $("#statsShares" + htmlSafeWorkerName).text(
       getReadableSharesString(worker.currRoundShares || 0),
     );
-    $("#statsDiff" + htmlSafeWorkerName).text(
-      getReadableDifficultyString(worker.diff) || "N/A",
-    );
+    $("#statsDiff" + htmlSafeWorkerName).html(workerDiffHtml(worker));
     // round shares against the network difficulty (1 = 100%)
     $("#statsEffort" + htmlSafeWorkerName).html(
       window.effortHtml ? window.effortHtml(worker.effort) : "—",
@@ -447,6 +445,22 @@ function updateWorkerStats() {
         : "—",
     );
   }
+}
+
+// Several machines under one worker name each have their own difficulty: show
+// the average and the number of connections, not whichever sent the last share
+function workerDiffHtml(worker) {
+  var conn = worker.conn;
+  if (conn && conn.connections > 1 && conn.avgDiff > 0) {
+    return (
+      '<span class="diff-multi" title="Each connection has its own difficulty">avg ' +
+      getReadableDifficultyString(conn.avgDiff) +
+      "<br>" +
+      Number(conn.connections) +
+      " connections</span>"
+    );
+  }
+  return getReadableDifficultyString(worker.diff) || "N/A";
 }
 
 // Shares since the worker connected (worker_stats conn): accepted / stale / rejected

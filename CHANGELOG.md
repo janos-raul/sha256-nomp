@@ -12,6 +12,7 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 
 - **Home page: the built-in hexagon logo is animated** (CSS only, no script). It stays still for visitors who turned off animations in their system, and a custom `heroLogo`/`logo` is shown as before.
 - **Miner page: "Found blocks" shows the blocks of the last 24 hours and the lifetime total** (e.g. `12 in 24h · 512 total`). The old number only counted the listed blocks (at most the latest 50 confirmed ones per coin and type), so it went up and down. The numbers come from the new `/api/miner_blocks?addr=<address>`. A small "Reset" next to them counts from now on instead of the lifetime total, and "Show total" undoes it; it is remembered in that browser only and deletes nothing.
+- **Miner page: a worker name used by several machines shows their average difficulty** and the number of connections (`avg 430 K`, `10 connections`). Each connection has its own difficulty, and the column showed the one of the last share, so it jumped from machine to machine. `worker_stats` has the average as `conn.avgDiff`.
 
 ## v1.6.9
 
