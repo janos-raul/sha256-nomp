@@ -512,7 +512,7 @@ function SetupForPool(logger, poolOptions, setupFinished) {
   function listUnspent(addr, notAddr, minConf, displayBool, callback) {
     fetchSpendableUtxos(Math.min(minConf, changeMinConf), function (error, utxos) {
       if (error) {
-        callback = function () {};
+        // must reach the caller: the payment cycle waits for it
         callback(true);
         return;
       }
@@ -1108,6 +1108,17 @@ function SetupForPool(logger, poolOptions, setupFinished) {
                 );
                 round.category = "kicked";
                 return;
+              } else if (tx.error || !tx.result) {
+                // no answer about this block: leave it pending, try again next time
+                logger.error(
+                  logSystem,
+                  logComponent,
+                  "Odd error with gettransaction " +
+                    round.txHash +
+                    " " +
+                    JSON.stringify(tx),
+                );
+                return;
               } else if (
                 !tx.result.details ||
                 (tx.result.details && tx.result.details.length === 0)
@@ -1118,16 +1129,6 @@ function SetupForPool(logger, poolOptions, setupFinished) {
                   "Daemon reports no details for transaction: " + round.txHash,
                 );
                 round.category = "kicked";
-                return;
-              } else if (tx.error || !tx.result) {
-                logger.error(
-                  logSystem,
-                  logComponent,
-                  "Odd error with gettransaction " +
-                    round.txHash +
-                    " " +
-                    JSON.stringify(tx),
-                );
                 return;
               }
               // update confirmations for round

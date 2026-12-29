@@ -14,6 +14,10 @@ All notable changes to SHA256-NOMP, newest first. Each release names the [stratu
 - **Miner page: "Found blocks" shows the blocks of the last 24 hours and the lifetime total** (e.g. `12 in 24h · 512 total`). The old number only counted the listed blocks (at most the latest 50 confirmed ones per coin and type), so it went up and down. The numbers come from the new `/api/miner_blocks?addr=<address>`. A small "Reset" next to them counts from now on instead of the lifetime total, and "Show total" undoes it; it is remembered in that browser only and deletes nothing.
 - **Miner page: a worker name used by several machines shows their average difficulty** and the number of connections (`avg 430 K`, `10 connections`). Each connection has its own difficulty, and the column showed the one of the last share, so it jumped from machine to machine. `worker_stats` has the average as `conn.avgDiff`.
 
+### Fixed
+
+- **A coin node's error no longer stops payments.** Two cases in the payment processor: an unexpected error to `gettransaction` crashed the check, and an error to `listunspent` was never passed on, so the check hung. In both, no further check was scheduled and payouts of that coin stopped until another block was found or the pool was restarted. Now the error is logged, the blocks stay pending and the next check runs as usual. No balances were affected.
+
 ## v1.6.9
 
 Requires stratum-pool v1.5.10.
